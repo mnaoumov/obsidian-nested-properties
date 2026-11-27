@@ -22,6 +22,16 @@ import {
   setIcon
 } from 'obsidian';
 
+import type {
+  NestedKeyCounts,
+  NestedKeyPathSegment,
+  NestedKeySuggestion
+} from '../nested-values/nested-key-suggestions.ts';
+
+import {
+  countNestedKeys,
+  getNestedKeySuggestions
+} from '../nested-values/nested-key-suggestions.ts';
 import {
   convertValue,
   formatValueSummary,
@@ -33,6 +43,7 @@ import { getInitialExpandLevel } from '../settings/nested-properties-note-settin
 import { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 import { FloatingScrollbarComponent } from './floating-scrollbar.ts';
 import { NestedPropertyKeyboardNavigator } from './keyboard-navigation.ts';
+import { NestedKeySuggest } from './nested-key-suggest.ts';
 import { MetadataTypeManagerGetTypeInfoPatchComponent } from './patches/metadata-type-manager-get-type-info-patch-component.ts';
 import { MultiTextPropertyWidgetPatchComponent } from './patches/multi-text-property-widget-patch-component.ts';
 import { TextPropertyWidgetPatchComponent } from './patches/text-property-widget-patch-component.ts';
@@ -109,6 +120,7 @@ interface NestedPropertyRendererComponentRenderArrayParams {
   readonly array: unknown[];
   readonly containerEl: HTMLElement;
   readonly context: PropertyRenderContext;
+  readonly keyPath: readonly NestedKeyPathSegment[];
   readonly onArrayChange: (this: void, newValue: unknown) => void;
   readonly parentPath: string;
 }
@@ -124,6 +136,8 @@ interface NestedPropertyRendererComponentRenderEntryParams {
   readonly containerEl: HTMLElement;
   readonly context: PropertyRenderContext;
   readonly getValue: (this: void) => unknown;
+  // The entry's own path from its top-level property, with list indices as numbers.
+  readonly keyPath: readonly NestedKeyPathSegment[];
   readonly label: string;
   readonly onDelete: (this: void) => void;
   readonly onValueChange: (this: void, newValue: unknown) => void;
@@ -144,6 +158,7 @@ interface NestedPropertyRendererComponentRenderKeyElParams {
 interface NestedPropertyRendererComponentRenderNestedValueParams {
   readonly containerEl: HTMLElement;
   readonly context: PropertyRenderContext;
+  readonly keyPath: readonly NestedKeyPathSegment[];
   readonly onValueChange: (this: void, newValue: unknown) => void;
   readonly path: string;
   readonly value: unknown;
@@ -153,6 +168,7 @@ interface NestedPropertyRendererComponentRenderObjectParams {
   readonly $object: GenericObject;
   readonly containerEl: HTMLElement;
   readonly context: PropertyRenderContext;
+  readonly keyPath: readonly NestedKeyPathSegment[];
   readonly onValueChange: (this: void, newValue: unknown) => void;
   readonly parentPath: string;
 }
@@ -186,7 +202,9 @@ interface RenderAddItemButtonParams {
 
 interface RenderAddPropertyButtonParams {
   readonly $object: GenericObject;
+  readonly app: App;
   readonly containerEl: HTMLElement;
+  readonly getKeySuggestions: (this: void, query: string) => NestedKeySuggestion[];
   readonly onValueChange: (this: void, newValue: unknown) => void;
   readonly setPendingFocusKey: (this: void, key: string) => void;
 }
@@ -417,6 +435,25 @@ export class NestedPropertyRendererComponent extends ComponentEx {
    * filled from the keyboard alone. Only a focus the commit left on the property, or dropped to the body, moves; a
    * focus the user put elsewhere stays there.
    */
+  /**
+   * Builds what a nested object's new key input asks for its suggestions: the keys other notes use at the same
+   * path, most used first, leaving out the keys the object already has.
+   *
+   * The whole vault's frontmatter is counted once, the first time the input asks, rather than at every render:
+   * most nested objects are drawn without anyone adding a key to them.
+   *
+   * @param keyPath - The object's path from its top-level property.
+   * @param $object - The object being edited.
+   * @returns The suggestion source.
+   */
+  private createKeySuggestionSource(keyPath: readonly NestedKeyPathSegment[], $object: GenericObject): (this: void, query: string) => NestedKeySuggestion[] {
+    let counts: NestedKeyCounts | null = null;
+    return (query) => {
+      counts ??= countNestedKeys(this.iterateNoteFrontmatter());
+      return getNestedKeySuggestions({ counts, existingKeys: Object.keys($object), parentKeyPath: keyPath, query });
+    };
+  }
+
   private focusConvertedList(params: NestedPropertyRendererComponentFocusConvertedListParams): void {
     const { isNested, metadataContainerEl, path, property } = params;
     if (!property) {
@@ -477,6 +514,15 @@ export class NestedPropertyRendererComponent extends ComponentEx {
     return getPathDepth(path) < initialExpandLevel;
   }
 
+  private *iterateNoteFrontmatter(): Generator<GenericObject, void> {
+    for (const file of this.app.vault.getMarkdownFiles()) {
+      const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter as GenericObject | undefined;
+      if (frontmatter) {
+        yield frontmatter;
+      }
+    }
+  }
+
   private registerCollapsibleRow(params: NestedPropertyRendererComponentRegisterCollapsibleRowParams): void {
     const { path, propertyEl, remove } = params;
     this.keyboardNavigator.registerRow(propertyEl, {
@@ -513,12 +559,13 @@ export class NestedPropertyRendererComponent extends ComponentEx {
   }
 
   private renderArray(params: NestedPropertyRendererComponentRenderArrayParams): void {
-    const { array, containerEl, context, onArrayChange, parentPath } = params;
+    const { array, containerEl, context, keyPath, onArrayChange, parentPath } = params;
     for (const [index, item] of array.entries()) {
       this.renderEntry({
         containerEl,
         context,
         getValue: () => array[index],
+        keyPath: [...keyPath, index],
         label: String(index),
         onDelete: () => {
           const newArray = array.filter((_, index_) => index_ !== index);
@@ -612,6 +659,7 @@ export class NestedPropertyRendererComponent extends ComponentEx {
     this.renderNestedValue({
       containerEl,
       context,
+      keyPath: [context.key],
       onValueChange: (newValue: unknown) => {
         context.onChange(newValue);
       },
@@ -676,7 +724,7 @@ export class NestedPropertyRendererComponent extends ComponentEx {
   }
 
   private renderEntry(params: NestedPropertyRendererComponentRenderEntryParams): void {
-    const { containerEl, context, getValue, label, onDelete, onValueChange, parentPath, value } = params;
+    const { containerEl, context, getValue, keyPath, label, onDelete, onValueChange, parentPath, value } = params;
     const path = `${parentPath}.${label}`;
     const assignedWidget = this.getAssignedWidgetForPath(path);
     const isComplex = assignedWidget?.type === LIST_WIDGET_TYPE || assignedWidget?.type === OBJECT_WIDGET_TYPE
@@ -733,7 +781,7 @@ export class NestedPropertyRendererComponent extends ComponentEx {
         value
       });
       const nestedContainer = valueEl.createDiv({ cls: 'nested-properties-container' });
-      this.renderNestedValue({ containerEl: nestedContainer, context, onValueChange, path, value });
+      this.renderNestedValue({ containerEl: nestedContainer, context, keyPath, onValueChange, path, value });
       return;
     }
     const propertyEl = containerEl.createDiv({ attr: { 'data-path': path, 'tabindex': '0' }, cls: 'metadata-property' });
@@ -790,21 +838,22 @@ export class NestedPropertyRendererComponent extends ComponentEx {
   }
 
   private renderNestedValue(params: NestedPropertyRendererComponentRenderNestedValueParams): void {
-    const { containerEl, context, onValueChange, path, value } = params;
+    const { containerEl, context, keyPath, onValueChange, path, value } = params;
     if (Array.isArray(value)) {
-      this.renderArray({ array: value, containerEl, context, onArrayChange: onValueChange, parentPath: path });
+      this.renderArray({ array: value, containerEl, context, keyPath, onArrayChange: onValueChange, parentPath: path });
     } else {
-      this.renderObject({ $object: value as GenericObject, containerEl, context, onValueChange, parentPath: path });
+      this.renderObject({ $object: value as GenericObject, containerEl, context, keyPath, onValueChange, parentPath: path });
     }
   }
 
   private renderObject(params: NestedPropertyRendererComponentRenderObjectParams): void {
-    const { $object, containerEl, context, onValueChange, parentPath } = params;
+    const { $object, containerEl, context, keyPath, onValueChange, parentPath } = params;
     for (const [key, value] of Object.entries($object)) {
       this.renderEntry({
         containerEl,
         context,
         getValue: () => $object[key],
+        keyPath: [...keyPath, key],
         label: key,
         onDelete: () => {
           const newObject = { ...$object };
@@ -822,7 +871,9 @@ export class NestedPropertyRendererComponent extends ComponentEx {
     }
     renderAddPropertyButton({
       $object,
+      app: this.app,
       containerEl,
+      getKeySuggestions: this.createKeySuggestionSource(keyPath, $object),
       onValueChange,
       setPendingFocusKey: (key) => {
         this.pendingFocusKey = key;
@@ -1104,7 +1155,7 @@ function renderAddItemButton(params: RenderAddItemButtonParams): void {
 }
 
 function renderAddPropertyButton(params: RenderAddPropertyButtonParams): void {
-  const { $object, containerEl, onValueChange, setPendingFocusKey } = params;
+  const { $object, app, containerEl, getKeySuggestions, onValueChange, setPendingFocusKey } = params;
   const newPropertyButtonEl = containerEl.createDiv({ attr: { role: 'button', tabindex: '0' }, cls: 'nested-properties-add-property' });
   setIcon(newPropertyButtonEl, 'plus');
   newPropertyButtonEl.createSpan({ text: 'Add property' });
@@ -1117,15 +1168,27 @@ function renderAddPropertyButton(params: RenderAddPropertyButtonParams): void {
       attr: { placeholder: 'Property name', type: 'text' },
       cls: 'nested-properties-add-property-input'
     });
+    // Picking a suggestion adds the key and moves on to its value, as picking one in Obsidian's own key input does.
+    const keySuggest = new NestedKeySuggest({
+      app,
+      getSuggestions: getKeySuggestions,
+      inputEl: input,
+      onChoose: (): void => {
+        input.remove();
+        addKey(true);
+      }
+    });
     input.focus();
 
     function restoreButton(): void {
+      keySuggest.close();
       newPropertyButtonEl.empty();
       setIcon(newPropertyButtonEl, 'plus');
       newPropertyButtonEl.createSpan({ text: 'Add property' });
     }
 
     function addKey(shouldFocusValue: boolean): void {
+      keySuggest.close();
       const key = input.value.trim();
       // `Object.keys` rather than `hasOwn`: the latter is a type guard, and its false branch narrows
       // `$object` to something the spread below can no longer accept.

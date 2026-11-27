@@ -248,6 +248,33 @@ vi.mock('./type-change-modal.ts', () => ({
   TypeChangeModal: hoisted.TypeChangeModalMock
 }));
 
+interface KeySuggestParamsTestAccess {
+  readonly getSuggestions: (query: string) => unknown[];
+  readonly onChoose: (key: string) => void;
+}
+
+interface KeySuggestTestAccess {
+  readonly close: MockFunction;
+  readonly params: KeySuggestParamsTestAccess;
+}
+
+// The suggester is an `AbstractInputSuggest`, which needs a real input and popover; its own suite covers it, so here
+// each instance only records what the renderer handed it.
+const keySuggestHoisted = vi.hoisted(() => {
+  const instances: KeySuggestTestAccess[] = [];
+  // eslint-disable-next-line prefer-arrow-callback -- A new-invoked mock must return the recorded instance.
+  const NestedKeySuggestMock = vi.fn(function nestedKeySuggestStub(params: KeySuggestParamsTestAccess) {
+    const instance = { close: vi.fn(), params };
+    instances.push(instance);
+    return instance;
+  });
+  return { instances, NestedKeySuggestMock };
+});
+
+vi.mock('./nested-key-suggest.ts', () => ({
+  NestedKeySuggest: keySuggestHoisted.NestedKeySuggestMock
+}));
+
 // eslint-disable-next-line import-x/first, import-x/imports-first -- vi.mock must precede imports.
 import { FloatingScrollbarComponent } from './floating-scrollbar.ts';
 
@@ -281,11 +308,13 @@ interface FakeWindowDocument {
 interface MockApp {
   readonly metadataCache: MockMetadataCache;
   readonly metadataTypeManager: MockMetadataTypeManager;
+  readonly vault: MockVault;
   readonly workspace: MockWorkspace;
 }
 
 interface MockMetadataCache {
   readonly getCache: MockFunction;
+  readonly getFileCache: MockFunction;
 }
 
 interface MockMetadataTypeManager {
@@ -295,6 +324,10 @@ interface MockMetadataTypeManager {
   readonly registeredTypeWidgets: Record<string, PropertyWidget>;
   readonly setType: MockFunction;
   readonly unsetType: MockFunction;
+}
+
+interface MockVault {
+  readonly getMarkdownFiles: MockFunction;
 }
 
 interface MockWorkspace {
@@ -469,7 +502,8 @@ describe('NestedPropertyRenderer', () => {
 
     mockApp = {
       metadataCache: {
-        getCache: vi.fn(() => null)
+        getCache: vi.fn(() => null),
+        getFileCache: vi.fn(() => null)
       },
       metadataTypeManager: {
         getAssignedWidget: vi.fn(() => null),
@@ -482,6 +516,9 @@ describe('NestedPropertyRenderer', () => {
         },
         setType: vi.fn(() => noopAsync()),
         unsetType: vi.fn(() => noopAsync())
+      },
+      vault: {
+        getMarkdownFiles: vi.fn(() => [])
       },
       workspace: {
         getLeavesOfType: vi.fn(() => []),
@@ -2148,6 +2185,50 @@ describe('NestedPropertyRenderer', () => {
   });
 
   describe('renderAddPropertyButton', () => {
+    it('should suggest the keys other notes use at the same path, counting the vault once', () => {
+      loadRenderer();
+      keySuggestHoisted.instances.length = 0;
+      const files = ['a.md', 'b.md', 'c.md'];
+      const frontmatterByFile: Record<string, unknown> = {
+        'a.md': { frontmatter: { book: { author: 'A', existing: 'x' } } },
+        'b.md': { frontmatter: { book: { author: 'B', year: 2001 } } },
+        'c.md': null
+      };
+      mockApp.vault.getMarkdownFiles.mockReturnValue(files);
+      mockApp.metadataCache.getFileCache.mockImplementation((file: string) => frontmatterByFile[file]);
+
+      const input = createMockEl();
+      const addButton = createMockEl();
+      addButton.createEl.mockReturnValue(input);
+      const containerEl = createMockEl();
+      containerEl.createDiv.mockImplementation((options?: Record<string, unknown>) => {
+        return options && (options['cls'] as string) === 'nested-properties-add-property' ? addButton : createMockEl();
+      });
+      const el = createMockEl();
+      el.createDiv.mockReturnValue(containerEl);
+
+      const onChange = vi.fn();
+      renderWidget('object', el, { existing: 'val' }, createMockContext({ key: 'book', onChange }));
+      vi.runAllTimers();
+      findEventHandler(addButton, 'click')({ preventDefault: vi.fn(), stopPropagation: vi.fn() });
+
+      const keySuggest = ensureNonNullable(keySuggestHoisted.instances.at(-1));
+      expect(keySuggest.params.getSuggestions('')).toEqual([
+        { count: 2, key: 'author' },
+        { count: 1, key: 'year' }
+      ]);
+      expect(keySuggest.params.getSuggestions('y')).toEqual([{ count: 1, key: 'year' }]);
+      expect(mockApp.vault.getMarkdownFiles).toHaveBeenCalledTimes(1);
+
+      input.value = 'author';
+      keySuggest.params.onChoose('author');
+
+      expect(input.remove).toHaveBeenCalled();
+      expect(keySuggest.close).toHaveBeenCalled();
+      expect(onChange).toHaveBeenCalledWith({ author: '', existing: 'val' });
+      expect(testAccess(renderer).pendingFocusKey).toBe('author');
+    });
+
     it('should create input on click and handle Enter key', () => {
       loadRenderer();
 
