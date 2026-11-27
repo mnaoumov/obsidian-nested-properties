@@ -9,6 +9,7 @@ import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
 
 import { NestedPropertyBasesPatchComponent } from './bases/nested-property-bases-patch-component.ts';
 import { NestedPropertyRendererComponent } from './properties-editor/nested-property-renderer.ts';
+import { EditPropertyLineCommandHandler } from './property-line/edit-property-line-command-handler.ts';
 import { NestedPropertySearchPatchComponent } from './search/nested-property-search-patch-component.ts';
 import { PluginSettingsComponent } from './settings/plugin-settings-component.ts';
 import { PluginSettingsTab } from './settings/plugin-settings-tab.ts';
@@ -96,6 +97,10 @@ export class Plugin extends PluginBase {
       })
     );
     await this.commandHandlerComponent.registerCommandHandlers(() => [
+      new EditPropertyLineCommandHandler({
+        app: this.app,
+        pluginNoticeComponent: this.pluginNoticeComponent
+      }),
       new UndoBulkOperationCommandHandler({
         bulkOperationCommitComponent,
         isEnabled: (): boolean => pluginSettingsComponent.settings.shouldCommitBulkOperations

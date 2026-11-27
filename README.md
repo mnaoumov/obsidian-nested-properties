@@ -64,6 +64,7 @@ A copy of the vault ships with every release. You can access it via any of the f
 - **Edit in place** — add, remove and reorder entries from the context menu, and change a nested property's type without rewriting the YAML. [06 Context menu actions](<./demo-vault/06 Context menu actions.md>) · [07 Changing property types](<./demo-vault/07 Changing property types.md>)
 - **Type a nested value from the keyboard** — enter `{ author: Jane, year: 2024 }`, `[a, b]`, `[]` or `[{ title: Intro }]` as a property's value and press Enter, and it becomes an object, a list or a list of objects. [12 Typing nested values](<./demo-vault/12 Typing nested values.md>)
 - **Keyboard navigation** — move through the tree, open and close it, edit a value, add an entry and remove one with the keys Obsidian uses for its own properties. [13 Keyboard navigation](<./demo-vault/13 Keyboard navigation.md>)
+- **Edit a frontmatter line in a form** — in Source mode, with the cursor on a `key: value` line of the frontmatter, `Nested Properties: Edit property line` opens a small form with the key and the value, ready to type the value. See [Editing a property line](#editing-a-property-line).
 - **Rename or delete a nested key across the whole vault**, not just in the note you are looking at. On desktop, with the vault in a `git` repository, the **Should commit bulk operations** setting records each run as `git` commits, and the **Undo a bulk operation...** command reverts one. [09 Vault-wide rename and delete](<./demo-vault/09 Vault-wide rename and delete.md>)
 - **Find them** — search nested properties the way you search anything else. [10 Search nested properties](<./demo-vault/10 Search nested properties.md>)
 - **Use them in Bases** — pick `book.author` as a column, sort by it, and edit it right in the table cell, with no formula. [14 Nested properties in Bases](<./demo-vault/14 Nested properties in Bases.md>)
@@ -114,6 +115,17 @@ A nested property works like a list of rows, and an object or list row opens ont
 | **Shift+F10** or the **Menu** key | Open the row's menu |
 
 **Add property** and **Add item** take the focus too, and **Enter** or **Space** presses them. A value finished with **Enter** hands the focus back to its row.
+
+### Editing a property line
+
+When you edit the frontmatter as text (Source mode, or **Properties in document** set to **Source**), put the cursor on a top-level `key: value` line and run `Nested Properties: Edit property line`, from the command palette or the editor's right-click menu. A form opens at the cursor with the **Key** and the **Value**, and the value is already selected, so you can type straight away. **Enter** saves, **Escape** cancels.
+
+- Only that one line is rewritten, as one undo step. The rest of the frontmatter, comments included, is left exactly as it was, and a comment after the value stays where it was.
+- The value is quoted only when YAML needs it: `[[Note]]`, `a: b`, or `42` typed into what was a text value. A list written as `[a, b]` is edited as written.
+- If the property has a type in Obsidian, the value is checked against it: a number, `true` or `false` for a checkbox, `YYYY-MM-DD` for a date.
+- Changing the key renames the property in place, so the order of the properties is kept. A key that another property of the note already has, in any letter case, is refused.
+- A value that runs over several lines, such as a list written one item per line or a nested property, is not edited here; use the Properties view for it.
+- Before anything is written, the edited frontmatter is read back: if YAML would read the line differently from what you typed, or another property would change, nothing is written and a notice says why.
 
 ## See also
 
