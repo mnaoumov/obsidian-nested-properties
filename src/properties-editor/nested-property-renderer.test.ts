@@ -211,7 +211,7 @@ const hoisted = vi.hoisted(() => {
 // by the value-conversion path. Everything else (Component, DOM helpers, etc.) comes from the real
 // test-mocks obsidian.
 vi.mock('obsidian', async (importOriginal) => ({
-  ...await importOriginal<typeof import('obsidian')>(),
+  ...(await importOriginal<typeof import('obsidian')>()),
   MarkdownView: hoisted.MarkdownViewBase,
   Menu: hoisted.MenuBase,
   moment: vi.fn((inp?: string) => ({
