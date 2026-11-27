@@ -133,14 +133,15 @@ When you edit the frontmatter as text (Source mode, or **Properties in document*
 
 | Plugin | Features | How `Nested Properties` differs |
 | --- | --- | --- |
-| [`Better Properties`](https://github.com/unxok/obsidian-better-properties) | Unlisted; additional property types and per-property settings; object type | Narrower focus: nesting; vault-wide rename/delete and search |
+| [`Better Properties`](https://github.com/unxok/obsidian-better-properties) | Unlisted; additional property types and per-property settings; object type | Narrower focus: nesting; vault-wide rename/delete, search and Bases columns |
+| [`Electronic Lab Notebook`](https://github.com/fcskit/obsidian-eln-plugin) | Unlisted; lab-notebook note templates; nested metadata editor in a side panel or in a code block showing one branch | Narrower than it: no templates; edits nested values in the Properties editor itself; vault-wide rename/delete, search and Bases columns |
 | [`Nested Frontmatter`](https://github.com/tonyxiao/obsidian-nested-frontmatter) | Unlisted; read-only nested Properties rows; clickable links | Same nesting goal; editable values |
-| [`Nested Frontmatter Properties`](https://community.obsidian.md/plugins/nested-frontmatter-properties) | Nested object/array rows in the Properties panel; add/remove keys and items | Broader nesting UI: collapsible tree, type changes, vault-wide rename/delete and search |
+| [`Nested Frontmatter Properties`](https://community.obsidian.md/plugins/nested-frontmatter-properties) | Nested object/array rows in the Properties panel; add/remove keys and items | Broader nesting UI: collapsible tree, type changes, keyboard navigation; vault-wide rename/delete, search and Bases columns |
 | [`Solenoid Properties`](https://community.obsidian.md/plugins/solenoid-properties) | List/table/frame/cube property types; popup editor for nested tabular YAML | Broader nesting scope: arbitrary nested objects and arrays |
 | [`YAML Editor`](https://community.obsidian.md/plugins/yaml-editor) | YAML text editor; frontmatter, blocks and files; completion, folding, snippets | Alternative UI: edits nested values through Properties rows |
 | [`YAML Properties`](https://community.obsidian.md/plugins/yaml-properties) | Replaces in-note Properties with editable YAML text | Alternative UI: keeps Properties and gives each nested key a row |
 
-Last searched for similar plugins on 2026-10-26.
+Last searched for similar plugins on 2026-11-27.
 
 ## Installation
 
