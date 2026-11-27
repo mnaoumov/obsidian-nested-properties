@@ -7,7 +7,6 @@ import type {
 } from 'obsidian';
 
 import { MonkeyAroundComponent } from '@mnaoumov/obsidian-lib/components/monkey-around-component';
-import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import {
   BasesEntry,
   BasesView,
@@ -22,27 +21,6 @@ import {
   getNestedPropertyValue,
   resolveNestedPropertyKeys
 } from '../nested-values/nested-property-paths.ts';
-
-// TODO: Import these two shapes from `obsidian-typings` and delete them once it declares
-// `BasesEntry.getPropertyKeys`, `BasesEntry.getRawProperty` and `BasesView.updateProperty`. They are Bases
-// internals the public `obsidian.d.ts` leaves out, verified against Obsidian 1.15.1's `app.js`.
-
-/**
- * The internal members of a Bases row that this patch relies on.
- */
-interface BasesEntryInternals {
-  readonly file: TFile;
-  readonly getPropertyKeys: () => string[];
-  readonly getRawProperty: (name: string) => unknown;
-  readonly getValue: (propertyId: BasesPropertyId) => null | Value;
-}
-
-/**
- * The internal member of a Bases view that writes a property edited in place.
- */
-interface BasesViewInternals {
-  readonly updateProperty: (file: TFile, name: string, value: unknown) => Promise<void>;
-}
 
 /**
  * Parameters for constructing a {@link NestedPropertyBasesPatchComponent}.
@@ -79,8 +57,8 @@ export class NestedPropertyBasesPatchComponent extends MonkeyAroundComponent {
   }
 
   public override onload(): void {
-    const entryPrototype = castTo<BasesEntryInternals>(BasesEntry.prototype);
-    const viewPrototype = castTo<BasesViewInternals>(BasesView.prototype);
+    const entryPrototype = BasesEntry.prototype;
+    const viewPrototype = BasesView.prototype;
     if (!hasMethods(entryPrototype, ['getPropertyKeys', 'getRawProperty', 'getValue']) || !hasMethods(viewPrototype, ['updateProperty'])) {
       return;
     }
@@ -135,7 +113,7 @@ export class NestedPropertyBasesPatchComponent extends MonkeyAroundComponent {
     return (this.app.metadataCache.getFileCache(file)?.frontmatter as GenericObject | undefined) ?? {};
   }
 
-  private getNestedValue(entry: BasesEntryInternals, propertyId: BasesPropertyId): null | Value {
+  private getNestedValue(entry: BasesEntry, propertyId: BasesPropertyId): null | Value {
     const { name, type } = parsePropertyId(propertyId);
     if (type !== 'note') {
       return null;
