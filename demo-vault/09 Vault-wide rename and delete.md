@@ -30,7 +30,7 @@ await require('/demoSetup.ts').seedVaultWideDemoNotes(app);
 
 **Step 1.** Click **Seed vault-wide demo notes** above (or add your own notes with a shared nested key).
 
-**Step 2.** Run the **Rename a nested property in all notes** command. Choose `project.meta.owner` - the picker shows how many notes use it - and enter `project.meta.maintainer`. Every note that had `project.meta.owner` now uses the new key.
+**Step 2.** Run the `Rename a nested property in all notes` command. Choose `project.meta.owner` - the picker shows how many notes use it - and enter `project.meta.maintainer`. Every note that had `project.meta.owner` now uses the new key.
 
 ```code-button
 ---
@@ -39,7 +39,7 @@ caption: Rename a nested property in all notes
 require('/demoSetup.ts').runCommand(app, 'rename-nested-property-across-vault');
 ```
 
-**Step 3.** Run the **Delete a nested property from all notes** command, choose `project.release.channel`, and confirm - it is removed everywhere, while sibling keys like `project.meta.status` are left intact.
+**Step 3.** Run the `Delete a nested property from all notes` command, choose `project.release.channel`, and confirm - it is removed everywhere, while sibling keys like `project.meta.status` are left intact.
 
 ```code-button
 ---
@@ -63,6 +63,6 @@ Manual equivalent: delete the `Vault-wide demo` and `Search demo` folders.
 
 ## Undo with git
 
-On desktop, when the vault is inside a `git` repository, turn on **Settings → `Nested Properties` → Should commit bulk operations** (the `shouldCommitBulkOperations` setting, off by default). Each rename or delete then lands as two commits: `chore: before OP<n>` holds whatever was pending, and `OP<n>: <summary>` holds only what the run changed. The **Undo a bulk operation...** command lists those runs and reverts the one you pick with `git revert`. Manual equivalent: `git revert <sha>` of the `OP<n>` commit.
+On desktop, when the vault is inside a `git` repository, turn on **Settings → `Nested Properties` → Should commit bulk operations** (the `shouldCommitBulkOperations` setting, off by default). Each rename or delete then lands as two commits: `chore: before OP<n>` holds whatever was pending, and `OP<n>: <summary>` holds only what the run changed. The `Undo a bulk operation...` command lists those runs and reverts the one you pick with `git revert`. Manual equivalent: `git revert <sha>` of the `OP<n>` commit.
 
 Only nested paths (two or more segments) are offered; plain top-level keys are still managed by Obsidian's own "All properties" view. When renaming, notes where the target path already exists are skipped so nothing is overwritten.
