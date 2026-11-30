@@ -98,11 +98,13 @@ vi.mock('./search/nested-property-search-patch-component.ts', async () => ({
 // `OpenDemoVaultCommandHandler` is registered through the real `commandHandlerComponent`, which calls
 // `buildCommand()` then `onRegistered()` on each handler — so the stub must supply both (a minimal command
 // and a noop) to keep that real registration path working; the constructor spy is what the test asserts on.
+// The command switches also ask every handler `isMenuCommand()`, and neither stub adds a menu item.
 vi.mock('@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler', () => ({
   // eslint-disable-next-line prefer-arrow-callback -- a non-arrow function so it is constructable via `new`.
   OpenDemoVaultCommandHandler: vi.fn(function openDemoVaultCommandHandlerStub() {
     return {
       buildCommand: vi.fn(() => ({ id: 'open-demo-vault', name: 'Open demo vault' })),
+      isMenuCommand: vi.fn(() => false),
       onRegistered: vi.fn()
     };
   })
@@ -117,6 +119,7 @@ vi.mock('@mnaoumov/obsidian-lib/command-handlers/undo-bulk-operation-command-han
   UndoBulkOperationCommandHandler: vi.fn(function undoBulkOperationCommandHandlerStub() {
     return {
       buildCommand: vi.fn(() => ({ id: 'undo-bulk-operation', name: 'Undo a bulk operation...' })),
+      isMenuCommand: vi.fn(() => false),
       onRegistered: vi.fn()
     };
   })
