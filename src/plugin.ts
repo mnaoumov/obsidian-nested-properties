@@ -35,6 +35,7 @@ export class Plugin extends PluginBase {
 
     this.addChild(
       new PluginSettingsTabComponent({
+        commandHandlerComponent: this.commandHandlerComponent,
         plugin: this,
         pluginSettingsTab: new PluginSettingsTab({
           plugin: this,
