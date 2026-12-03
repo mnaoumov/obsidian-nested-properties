@@ -85,6 +85,10 @@ async function pick(params: PickParams): Promise<PickResult> {
     callback: async ({ app, lib, notePath, obsidianModule, pickBy, query }) => {
       const { clickElement, pressKey, waitUntil } = lib;
       const WAIT_IN_MILLISECONDS = 3000;
+      await waitUntil({
+        message: 'the note to be indexed',
+        predicate: () => app.vault.getFileByPath(notePath) !== null
+      });
       const foundFile = app.vault.getFileByPath(notePath);
       if (!foundFile) {
         throw new Error(`${notePath} not found`);
