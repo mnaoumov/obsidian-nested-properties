@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## 1.11.0
+
+This release has 3 new features, 2 fixes and 8 documentation changes. 4 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **settings:** add the command switches for the context-menu commands
+- suggest nested keys that other notes use at the same path
+- edit a frontmatter line in a key and value popover
+
+### Fixed
+
+- Setting the same properties name to different types will prevent the note from opening. (#18)
+- **deps:** float @mnaoumov/typescript-dev-toolkit to ^11.1.2
+
+### Documentation
+
+- write command names as one code span, never bold
+- **readme:** add the missing comma to the Debugging section
+- write bare command names as code
+- write command names as one code span
+- refresh the See also section
+- use the plugin badge line with Obsidian downloads and minimum Obsidian version
+- say the Open demo vault command is desktop-only
+- **changelog:** describe what 1.0.0 shipped
+
 ## 1.10.0
 
 This release has 1 new feature. Maintenance commits (tests, build, refactoring) are not listed.
