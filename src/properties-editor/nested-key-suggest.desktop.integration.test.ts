@@ -10,6 +10,8 @@ import {
 const vault = getTemporaryVault();
 const NOTE_PATH = 'nested-key-suggest.md';
 
+// The suggestions count every note in the vault, which the suites share, so no other suite may use the `novel` key.
+
 beforeEach(async () => {
   // The previous test leaves the focus in its new key's value, and closing that note commits the value, writing
   // the previous test's object back. So the notes are closed before they are rewritten, never after.
@@ -23,19 +25,19 @@ beforeEach(async () => {
   });
   vault.populate({
     'nested-key-suggest-other-1.md': `---
-book:
+novel:
   author: A
   year: 2001
   title: T
 ---
 `,
     'nested-key-suggest-other-2.md': `---
-book:
+novel:
   author: B
 ---
 `,
     [NOTE_PATH]: `---
-book:
+novel:
   title: Mine
 ---
 `
@@ -50,41 +52,45 @@ interface PickParams {
 }
 
 interface PickResult {
-  readonly bookKeys: string[];
+  readonly novelKeys: string[];
   readonly suggestions: string[];
 }
 
-// The keys other notes use under `book`, most used first, offered in the nested Add property input.
+// The keys other notes use under `novel`, most used first, offered in the nested Add property input.
 describe('suggesting nested keys used at the same path elsewhere in the vault', () => {
   it('ranks the keys by use, leaves out the ones the object has, and adds the one picked with Enter', async () => {
     const result = await pick({ pickBy: 'enter', query: 'a' });
 
     // `author` starts with the query and two notes use it; `year` only contains it. `title` is already there.
     expect(result.suggestions).toEqual(['author', 'year']);
-    expect(result.bookKeys).toEqual(['title', 'author']);
+    expect(result.novelKeys).toEqual(['title', 'author']);
   });
 
   it('adds the key picked with the mouse', async () => {
     const result = await pick({ pickBy: 'click', query: 'ye' });
 
     expect(result.suggestions).toEqual(['year']);
-    expect(result.bookKeys).toEqual(['title', 'year']);
+    expect(result.novelKeys).toEqual(['title', 'year']);
   });
 });
 
 /**
- * Opens the note, presses the nested Add property button of `book`, types `query` with trusted key presses, reads
+ * Opens the note, presses the nested Add property button of `novel`, types `query` with trusted key presses, reads
  * the suggestions shown, and picks the first one with Enter or a trusted click. It then waits for the focus to move
  * into the new key's value, as picking a key in Obsidian's own key input does.
  *
  * @param params - The query and how to pick.
- * @returns The suggestions shown and the keys `book` has afterwards.
+ * @returns The suggestions shown and the keys `novel` has afterwards.
  */
 async function pick(params: PickParams): Promise<PickResult> {
   return await evalInObsidian({
     callback: async ({ app, lib, notePath, obsidianModule, pickBy, query }) => {
       const { clickElement, pressKey, waitUntil } = lib;
       const WAIT_IN_MILLISECONDS = 3000;
+      await waitUntil({
+        message: 'the note to be indexed',
+        predicate: () => app.vault.getFileByPath(notePath) !== null
+      });
       const foundFile = app.vault.getFileByPath(notePath);
       if (!foundFile) {
         throw new Error(`${notePath} not found`);
@@ -94,22 +100,22 @@ async function pick(params: PickParams): Promise<PickResult> {
       await waitUntil({
         message: 'the metadata cache to read the rewritten notes',
         predicate: () =>
-          JSON.stringify(app.metadataCache.getFileCache(file)?.frontmatter?.['book']) === JSON.stringify({ title: 'Mine' })
-          && app.vault.getMarkdownFiles().filter((other) => other.path.startsWith('nested-key-suggest-other-')).every((other) => app.metadataCache.getFileCache(other)?.frontmatter?.['book'] !== undefined),
+          JSON.stringify(app.metadataCache.getFileCache(file)?.frontmatter?.['novel']) === JSON.stringify({ title: 'Mine' })
+          && app.vault.getMarkdownFiles().filter((other) => other.path.startsWith('nested-key-suggest-other-')).every((other) => app.metadataCache.getFileCache(other)?.frontmatter?.['novel'] !== undefined),
         timeoutInMilliseconds: WAIT_IN_MILLISECONDS
       });
       await app.workspace.getLeaf(true).openFile(file);
 
       const view = app.workspace.getActiveViewOfType(obsidianModule.MarkdownView);
       const containerEl = view?.contentEl ?? activeDocument.body;
-      const rowSelector = '.metadata-property[data-property-key="book"]';
+      const rowSelector = '.metadata-property[data-property-key="novel"]';
 
       function findAddButton(): HTMLElement | null {
         return containerEl.querySelector<HTMLElement>(`:scope ${rowSelector} .nested-properties-container > .nested-properties-add-property`);
       }
 
-      function getBook(): unknown {
-        return app.metadataCache.getFileCache(file)?.frontmatter?.['book'];
+      function getNovel(): unknown {
+        return app.metadataCache.getFileCache(file)?.frontmatter?.['novel'];
       }
 
       function getSuggestionEls(): HTMLElement[] {
@@ -117,7 +123,7 @@ async function pick(params: PickParams): Promise<PickResult> {
       }
 
       await waitUntil({
-        message: 'the nested Add property button of book to render',
+        message: 'the nested Add property button of novel to render',
         predicate: () => findAddButton() !== null,
         timeoutInMilliseconds: WAIT_IN_MILLISECONDS
       });
@@ -127,7 +133,7 @@ async function pick(params: PickParams): Promise<PickResult> {
       }
       const addButton = findAddButton();
       if (!addButton) {
-        throw new Error('the nested Add property button of book did not render');
+        throw new Error('the nested Add property button of novel did not render');
       }
       await clickElement({ element: addButton });
       await waitUntil({
@@ -153,7 +159,7 @@ async function pick(params: PickParams): Promise<PickResult> {
       });
       const suggestions = getSuggestionEls().map((el) => el.querySelector(':scope .suggestion-title')?.textContent ?? '');
 
-      const bookBefore = JSON.stringify(getBook());
+      const novelBefore = JSON.stringify(getNovel());
       const firstSuggestionEl = getSuggestionEls()[0];
       if (pickBy === 'click' && firstSuggestionEl) {
         await clickElement({ element: firstSuggestionEl });
@@ -161,20 +167,20 @@ async function pick(params: PickParams): Promise<PickResult> {
         await pressKey({ key: 'Enter' });
       }
       await waitUntil({
-        message: 'book to change',
-        predicate: () => JSON.stringify(getBook()) !== bookBefore,
+        message: 'novel to change',
+        predicate: () => getNovel() !== undefined && JSON.stringify(getNovel()) !== novelBefore,
         timeoutInMilliseconds: WAIT_IN_MILLISECONDS
       });
 
       const newKey = suggestions[0] ?? '';
-      const newValueSelector = `:scope .metadata-property[data-path="${CSS.escape(`${notePath}:book.${newKey}`)}"] > .metadata-property-value`;
+      const newValueSelector = `:scope .metadata-property[data-path="${CSS.escape(`${notePath}:novel.${newKey}`)}"] > .metadata-property-value`;
       await waitUntil({
-        message: `the focus to move into the value of book.${newKey}`,
+        message: `the focus to move into the value of novel.${newKey}`,
         predicate: () => containerEl.querySelector(newValueSelector)?.contains(activeDocument.activeElement) ?? false,
         timeoutInMilliseconds: WAIT_IN_MILLISECONDS
       });
 
-      return { bookKeys: Object.keys(getBook() as object), suggestions };
+      return { novelKeys: Object.keys(getNovel() as object), suggestions };
     },
     input: { notePath: NOTE_PATH, pickBy: params.pickBy, query: params.query },
     vaultPath: vault.path

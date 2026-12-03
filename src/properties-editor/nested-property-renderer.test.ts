@@ -32,6 +32,10 @@ interface CreateDivOptions {
   readonly cls?: string[];
 }
 
+interface FinishPopoverEditResult {
+  readonly finishPopoverEdit: (this: void) => void;
+}
+
 interface MockClassList {
   readonly add: MockFunction;
   readonly contains: MockFunction;
@@ -1488,6 +1492,23 @@ describe('NestedPropertyRenderer', () => {
       expect(result.type).toBe('list');
       expect(result.focus).toBeTypeOf('function');
       result.focus();
+    });
+
+    it('should finish the popover edits of its nested values (issue #18)', () => {
+      loadRenderer();
+
+      const finishPopoverEdit = vi.fn();
+      // Obsidian before 1.16.0 has no `finishPopoverEdit` on its widgets.
+      vi.mocked(textWidget.render).mockReturnValueOnce({ focus: vi.fn(), type: 'text' });
+      vi.mocked(textWidget.render).mockReturnValueOnce(
+        castTo<ReturnType<PropertyWidget['render']>>({ finishPopoverEdit, focus: vi.fn(), type: 'text' })
+      );
+
+      const result = renderWidget('object', createMockEl(), { a: 'x', b: 'y' }, createMockContext());
+      expect(finishPopoverEdit).not.toHaveBeenCalled();
+
+      castTo<FinishPopoverEditResult>(result).finishPopoverEdit();
+      expect(finishPopoverEdit).toHaveBeenCalledOnce();
     });
 
     it('should update icon for list widget type', () => {

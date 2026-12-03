@@ -188,9 +188,23 @@ interface NestedPropertyRendererComponentShowNestedPropertyMenuParams {
   readonly path: string;
 }
 
+/**
+ * A rendered property widget as Obsidian 1.16.0 has it: before a note closes, or a Bases cell takes another note,
+ * every rendered widget is asked to finish an edit that is still open in a popover (a date picker). Obsidian calls
+ * the method unconditionally, so a widget of this plugin must have it (issue #18).
+ */
+interface NestedPropertyWidgetComponent extends PropertyWidgetComponentBase {
+  readonly finishPopoverEdit: (this: void) => void;
+}
+
 interface PendingFocus {
   readonly path: string;
   readonly shouldFocusValue: boolean;
+}
+
+// Obsidian's own widgets have the method only since 1.16.0.
+interface PopoverEditablePropertyWidgetComponent extends PropertyWidgetComponentBase {
+  readonly finishPopoverEdit?: () => void;
 }
 
 interface RenderAddItemButtonParams {
@@ -232,6 +246,9 @@ export class NestedPropertyRendererComponent extends ComponentEx {
   // The full path of each nested entry's render context. A top-level context carries the property key, but a
   // nested one carries only its own label, so a converted nested value is located through this map.
   private readonly nestedContextPaths = new WeakMap<PropertyRenderContext, string>();
+  // The widgets of the plain values nested inside a property, by the property's render context.
+  private readonly nestedWidgetComponents = new WeakMap<PropertyRenderContext, PopoverEditablePropertyWidgetComponent[]>();
+
   // A row to focus once the nested widget re-renders: a structural change (an added item, a removed entry)
   // replaces every nested row, so the row the keyboard was on is gone.
   private pendingFocus: null | PendingFocus = null;
@@ -590,7 +607,7 @@ export class NestedPropertyRendererComponent extends ComponentEx {
     });
   }
 
-  private renderComplexWidget(params: NestedPropertyRendererComponentRenderComplexWidgetParams): PropertyWidgetComponentBase {
+  private renderComplexWidget(params: NestedPropertyRendererComponentRenderComplexWidgetParams): NestedPropertyWidgetComponent {
     const { context, el, widgetType } = params;
     let value = params.value;
     if (widgetType === LIST_WIDGET_TYPE && !Array.isArray(value)) {
@@ -655,6 +672,9 @@ export class NestedPropertyRendererComponent extends ComponentEx {
       });
     }
 
+    const nestedWidgetComponents: PopoverEditablePropertyWidgetComponent[] = [];
+    this.nestedWidgetComponents.set(context, nestedWidgetComponents);
+
     const containerEl = el.createDiv({ cls: 'nested-properties-container' });
     this.renderNestedValue({
       containerEl,
@@ -712,6 +732,12 @@ export class NestedPropertyRendererComponent extends ComponentEx {
     }, 0);
 
     return {
+      // A date edited inside the tree is written when the note closes, like one at the top level.
+      finishPopoverEdit: (): void => {
+        for (const nestedWidgetComponent of nestedWidgetComponents) {
+          nestedWidgetComponent.finishPopoverEdit?.();
+        }
+      },
       // Obsidian's own row calls this for Enter or ArrowRight: the tree opens and its first row takes the focus.
       focus: (): void => {
         if (propertyEl?.instanceOf(HTMLElement)) {
@@ -806,7 +832,8 @@ export class NestedPropertyRendererComponent extends ComponentEx {
       sourcePath: context.sourcePath
     };
     this.nestedContextPaths.set(entryContext, path);
-    const rendered = widget.render(valueEl, value, entryContext);
+    const rendered: PopoverEditablePropertyWidgetComponent = widget.render(valueEl, value, entryContext);
+    this.nestedWidgetComponents.get(context)?.push(rendered);
     this.keyboardNavigator.registerRow(propertyEl, {
       focusValue: (mode) => {
         rendered.focus(mode);

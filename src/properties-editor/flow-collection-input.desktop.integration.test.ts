@@ -191,7 +191,8 @@ async function commit(params: CommitParams): Promise<CommitResult> {
 
       await waitUntil({
         message: `the frontmatter of ${propertyPath} to change`,
-        predicate: () => JSON.stringify(getFrontmatterValue()) !== JSON.stringify(valueBefore)
+        // The value is undefined while the metadata cache has no entry for the note that was just written.
+        predicate: () => getFrontmatterValue() !== undefined && JSON.stringify(getFrontmatterValue()) !== JSON.stringify(valueBefore)
       });
 
       const collapsibleSelector = `.nested-properties-collapsible[data-path="${CSS.escape(`${notePath}:${propertyPath}`)}"]`;
@@ -265,7 +266,7 @@ async function typeNextItem(params: TypeNextItemParams): Promise<unknown> {
       await pressKey({ key: 'Enter' });
       await waitUntil({
         message: `the next item to reach the frontmatter of ${propertyPath}`,
-        predicate: () => JSON.stringify(getFrontmatterValue()) !== valueBefore
+        predicate: () => getFrontmatterValue() !== undefined && JSON.stringify(getFrontmatterValue()) !== valueBefore
       });
 
       return getFrontmatterValue();
