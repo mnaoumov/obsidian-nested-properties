@@ -16,8 +16,10 @@
 
 import type { SettingTab } from 'obsidian';
 
+import { BULK_OPERATION_LOCK_FILE_NAME } from '@mnaoumov/obsidian-lib/bulk-operation';
 import { execFileSync } from 'node:child_process';
 import {
+  existsSync,
   mkdirSync,
   rmSync,
   writeFileSync
@@ -35,14 +37,6 @@ import {
 } from 'vitest';
 
 import type { PluginSettings } from '../settings/plugin-settings.ts';
-
-/**
- * Both renamed notes, as read back from disk.
- */
-interface RenamedContents {
-  readonly contentA: string;
-  readonly contentB: string;
-}
 
 /**
  * The (otherwise protected) settings component exposed for the test, letting it change settings the
@@ -67,8 +61,12 @@ const FILE_A_CONTENT = '---\nnpBulkCommits:\n  owner: alice\n---\n';
 const FILE_B_CONTENT = '---\nnpBulkCommits:\n  owner: bob\n---\n';
 const FROM_PATH = 'npBulkCommits.owner';
 const TO_PATH = 'npBulkCommits.maintainer';
-const COMMIT_WAIT_TIMEOUT_IN_MILLISECONDS = 30_000;
-const COMMIT_POLL_INTERVAL_IN_MILLISECONDS = 200;
+// Only a guard against a run that never ends: the wait follows the run's own lock, because the run calls git several
+// times, and on a loaded machine each call can take seconds.
+const RUN_TIMEOUT_IN_MILLISECONDS = 180_000;
+const RUN_POLL_INTERVAL_IN_MILLISECONDS = 200;
+// The guard above has to expire before the test does, so a run that never ends is reported by name.
+const TEST_TIMEOUT_IN_MILLISECONDS = 240_000;
 
 let vaultPath: string;
 
@@ -100,8 +98,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  // Turned off only once the operation's commit has landed: the commit is made after the vault goes quiet,
-  // well after the rename the test waits for.
+  // Turned off only once the run has ended, which the test waits for.
   await evalInObsidian({
     async callback({ app, folderPath, pluginId }): Promise<void> {
       const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
@@ -122,11 +119,11 @@ afterAll(async () => {
 
 describe('bulk operation commits (Desktop)', () => {
   it('should record a vault-wide rename as two commits that a revert undoes', async () => {
-    const renamed = await runRenameAcrossVault();
-    expect(renamed.contentA).toContain('maintainer: alice');
-    expect(renamed.contentB).toContain('maintainer: bob');
-
+    await startRenameAcrossVault();
     const operationCommitSha = await waitForOperationCommit();
+    expect(await readFromVault(FILE_A_PATH)).toContain('maintainer: alice');
+    expect(await readFromVault(FILE_B_PATH)).toContain('maintainer: bob');
+
     const subjects = git('log', '--format=%s', '-2', operationCommitSha).split('\n');
     const operationId = /^(?<operationId>OP\d+): /u.exec(subjects[0] ?? '')?.groups?.['operationId'];
     expect(subjects).toEqual([
@@ -141,7 +138,7 @@ describe('bulk operation commits (Desktop)', () => {
     expect(await readFromVault(FILE_A_PATH)).toBe(FILE_A_CONTENT);
     expect(await readFromVault(FILE_B_PATH)).toBe(FILE_B_CONTENT);
     expect(git('status', '--porcelain')).toBe('');
-  });
+  }, TEST_TIMEOUT_IN_MILLISECONDS);
 });
 
 /**
@@ -161,14 +158,12 @@ async function readFromVault(path: string): Promise<string> {
 }
 
 /**
- * Turns the commits on, creates the two notes, runs `Rename a nested property in all notes` through its real
- * picker and prompt, and returns both notes once the rename is on disk.
- *
- * @returns The renamed notes.
+ * Turns the commits on, creates the two notes and starts `Rename a nested property in all notes` through its real
+ * picker and prompt. It does not wait for the run; `waitForOperationCommit` does.
  */
-async function runRenameAcrossVault(): Promise<RenamedContents> {
-  return evalInObsidian({
-    async callback({ app, fileAContent, fileAPath, fileBContent, fileBPath, folderPath, fromPath, lib: { waitUntil }, pluginId, toPath }): Promise<RenamedContents> {
+async function startRenameAcrossVault(): Promise<void> {
+  await evalInObsidian({
+    async callback({ app, fileAContent, fileAPath, fileBContent, fileBPath, folderPath, fromPath, lib: { waitUntil }, pluginId, toPath }): Promise<void> {
       // Under the transport's ~30s per-closure cap: each step lands in well under a second.
       const WAIT_TIMEOUT_IN_MILLISECONDS = 5000;
 
@@ -235,21 +230,6 @@ async function runRenameAcrossVault(): Promise<RenamedContents> {
         throw new TypeError('rename prompt OK button not found');
       }
       okButton.click();
-
-      await waitUntil({
-        message: 'nested property was not renamed across both notes',
-        predicate: async () => {
-          const contentA = await app.vault.adapter.read(fileAPath);
-          const contentB = await app.vault.adapter.read(fileBPath);
-          return contentA.includes('maintainer: alice') && contentB.includes('maintainer: bob');
-        },
-        timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS
-      });
-
-      return {
-        contentA: await app.vault.adapter.read(fileAPath),
-        contentB: await app.vault.adapter.read(fileBPath)
-      };
     },
     input: {
       fileAContent: FILE_A_CONTENT,
@@ -266,20 +246,34 @@ async function runRenameAcrossVault(): Promise<RenamedContents> {
 }
 
 /**
- * Waits for the operation's commit, which lands only after the vault has gone quiet following the run.
+ * Waits for the run to end and returns its commit.
+ *
+ * The run holds its lock file in the git directory from before its first commit until after its last one, so the
+ * wait ends when the lock has gone and the commit is there, however long the machine takes.
  *
  * @returns The commit's sha.
  */
 async function waitForOperationCommit(): Promise<string> {
+  const lockPath = join(vaultPath, '.git', BULK_OPERATION_LOCK_FILE_NAME);
   const start = performance.now();
-  while (performance.now() - start < COMMIT_WAIT_TIMEOUT_IN_MILLISECONDS) {
-    const sha = git('log', '--format=%H', '-1', '--grep=^OP[0-9]+: ', '--extended-regexp');
-    if (sha) {
-      return sha;
+  let hasRunStarted = false;
+  while (performance.now() - start < RUN_TIMEOUT_IN_MILLISECONDS) {
+    if (existsSync(lockPath)) {
+      hasRunStarted = true;
+    } else {
+      // A quick run may have come and gone before the first look, so the commit counts on its own.
+      const sha = git('log', '--format=%H', '-1', '--grep=^OP[0-9]+: ', '--extended-regexp');
+      if (sha) {
+        return sha;
+      }
+
+      if (hasRunStarted) {
+        throw new Error('The run ended without an OP commit');
+      }
     }
 
-    await delay(COMMIT_POLL_INTERVAL_IN_MILLISECONDS);
+    await delay(RUN_POLL_INTERVAL_IN_MILLISECONDS);
   }
 
-  throw new Error(`No OP commit appeared within ${String(COMMIT_WAIT_TIMEOUT_IN_MILLISECONDS)} ms`);
+  throw new Error(`The run ${hasRunStarted ? 'did not end' : 'never took its lock'} within ${String(RUN_TIMEOUT_IN_MILLISECONDS)} ms`);
 }
