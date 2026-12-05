@@ -42,7 +42,7 @@ caption: Search for fantasy books
 await require('/demoSetup.ts').searchFor(app, '[book.genres: fantasy]');
 ```
 
-Manual equivalent: open the search pane (the magnifier in the left sidebar, or `Ctrl`/`Cmd` + `Shift` + `F`) and type the query.
+Manual equivalent: open the search pane (the magnifier in the left sidebar, or `Ctrl/Cmd + Shift + F`) and type the query.
 
 Both this note and the two fantasy books match, because `fantasy` is one of their `book.genres`; `Dune` (sci-fi only) does not.
 
