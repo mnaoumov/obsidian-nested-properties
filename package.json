@@ -1,8 +1,14 @@
 {
   "name": "nested-properties",
   "version": "1.11.0",
-  "description": "Allows to view/edit nested frontmatter properties.",
-  "keywords": [],
+  "description": "Lets you view and edit nested properties (frontmatter).",
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "properties",
+    "frontmatter",
+    "nested"
+  ],
   "homepage": "https://github.com/mnaoumov/obsidian-nested-properties#readme",
   "bugs": "https://github.com/mnaoumov/obsidian-nested-properties/issues",
   "repository": "git+https://github.com/mnaoumov/obsidian-nested-properties.git",
