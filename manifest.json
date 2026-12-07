@@ -1,7 +1,7 @@
 {
   "author": "mnaoumov",
   "authorUrl": "https://github.com/mnaoumov/",
-  "description": "Allows to view/edit nested frontmatter properties.",
+  "description": "Lets you view and edit nested properties (frontmatter).",
   "fundingUrl": "https://www.buymeacoffee.com/mnaoumov",
   "id": "nested-properties",
   "isDesktopOnly": false,
