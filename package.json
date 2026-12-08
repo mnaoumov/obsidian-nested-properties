@@ -46,7 +46,8 @@
     "version": "jiti scripts/version.ts",
     "docs:build": "jiti scripts/docs-build.ts",
     "docs:dev": "jiti scripts/docs-dev.ts",
-    "docs:preview": "jiti scripts/docs-preview.ts"
+    "docs:preview": "jiti scripts/docs-preview.ts",
+    "capture:films": "jiti scripts/capture-films.ts"
   },
   "overrides": {
     "@microsoft/eslint-plugin-sdl": {
