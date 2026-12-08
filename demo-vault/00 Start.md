@@ -22,6 +22,8 @@ Welcome to the [Nested Properties](https://github.com/mnaoumov/obsidian-nested-p
 - [07 Changing property types](<./07 Changing property types.md>)
 - [12 Typing nested values](<./12 Typing nested values.md>)
 - [13 Keyboard navigation](<./13 Keyboard navigation.md>)
+- [15 Key suggestions](<./15 Key suggestions.md>)
+- [16 Editing a property line](<./16 Editing a property line.md>)
 
 ## Display
 

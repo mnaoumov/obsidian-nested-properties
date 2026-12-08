@@ -93,7 +93,7 @@ beforeAll(async () => {
   await vault.syncToDevice();
 
   setupDiagnostics = await evalInObsidian({
-    async callback({ app, fontSizeInPixels, lib: { waitUntil }, objectNotePath }) {
+    async callback({ app, fontSizeInPixels, lib: { useVaultConfig, waitUntil }, objectNotePath }) {
       // A closure runs inside ONE Appium `execute/sync` call, which WebDriver
       // caps around 30s. A longer wait in here dies as an opaque `script
       // timeout` rather than a readable failure, so keep every wait under it.
@@ -108,15 +108,13 @@ beforeAll(async () => {
         timeoutInMilliseconds: SETTLE_TIMEOUT_IN_MILLISECONDS
       });
 
-      // The panel IS the subject, so it has to be in the document rather than
-      // tucked behind a drawer.
-      app.vault.setConfig('propertiesInDocument', 'visible');
-
-      app.vault.setConfig('baseFontSize', fontSizeInPixels);
+      // The panel IS the subject, so it has to be in the document rather than tucked behind a drawer. Each
+      // note opens with its own `# H1`, so the inline title doubles it. The capture vault is thrown away
+      // after the run, so the overrides are never restored.
+      await useVaultConfig({
+        values: { baseFontSize: fontSizeInPixels, propertiesInDocument: 'visible', showInlineTitle: false }
+      });
       app.updateFontSize();
-
-      // Each note opens with its own `# H1`, so the inline title doubles it.
-      app.vault.setConfig('showInlineTitle', false);
       app.updateInlineTitleDisplay();
 
       await sleep(SETTLE_DELAY_IN_MILLISECONDS);

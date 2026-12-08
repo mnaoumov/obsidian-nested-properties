@@ -21,7 +21,7 @@ A YAML **object** (a mapping of key/value pairs) renders as a collapsible node i
 
 ## Look at the Properties panel
 
-![Nested properties rendered as a collapsible tree in the Properties panel](<./_assets/images/screenshot.png>)
+![Nested properties rendered as a collapsible tree in the Properties panel](<./Attachments/nested-tree.png>)
 
 1. Make sure the **Properties** are visible at the top of this note.
 2. Find `level1Nested` and `address` - each shows a `{ ... }` summary chip when collapsed.

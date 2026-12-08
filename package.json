@@ -9,7 +9,7 @@
     "frontmatter",
     "nested"
   ],
-  "homepage": "https://github.com/mnaoumov/obsidian-nested-properties#readme",
+  "homepage": "https://mnaoumov.dev/obsidian-nested-properties/",
   "bugs": "https://github.com/mnaoumov/obsidian-nested-properties/issues",
   "repository": "git+https://github.com/mnaoumov/obsidian-nested-properties.git",
   "license": "MIT",
@@ -43,7 +43,10 @@
     "test:integration:desktop:performance": "jiti scripts/test-integration-desktop-performance.ts",
     "test:integration:no-app": "jiti scripts/test-integration-no-app.ts",
     "test:watch": "jiti scripts/test-watch.ts",
-    "version": "jiti scripts/version.ts"
+    "version": "jiti scripts/version.ts",
+    "docs:build": "jiti scripts/docs-build.ts",
+    "docs:dev": "jiti scripts/docs-dev.ts",
+    "docs:preview": "jiti scripts/docs-preview.ts"
   },
   "overrides": {
     "@microsoft/eslint-plugin-sdl": {
@@ -62,17 +65,21 @@
     "@mnaoumov/typescript-lib": "^4.1.0"
   },
   "devDependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/starlight": "^0.43.2",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.43.13",
     "@commitlint/cli": "^21.3.0",
-    "@mnaoumov/obsidian-dev-toolkit": "^14.0.0",
+    "@mnaoumov/obsidian-dev-toolkit": "^14.3.0",
     "@mnaoumov/typescript-dev-toolkit": "^13.3.0",
     "@mnaoumov/typescript-test-toolkit": "^1.2.0",
     "@obsidian-typings/obsidian-public-latest": "^6.65.0",
+    "@resvg/resvg-js": "^2.6.2",
     "@total-typescript/ts-reset": "^0.6.1",
     "@tsconfig/strictest": "^2.0.9",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
+    "astro": "^7.4.14",
     "better-typescript-lib": "^2.12.0",
     "czg": "^1.14.1",
     "dedent": "^1.7.2",
@@ -81,8 +88,10 @@
     "jsdom": "^31.0.1",
     "nano-staged": "^1.0.2",
     "obsidian": "^1.16.0",
-    "obsidian-integration-testing": "^18.3.0",
+    "obsidian-integration-testing": "^18.4.0",
     "obsidian-test-mocks": "^8.2.0",
+    "satori": "^0.64.3",
+    "satteri": "^0.11.7",
     "sharp": "^0.35.6",
     "typescript": "6.0.3",
     "vitest": "^5.1.2"
