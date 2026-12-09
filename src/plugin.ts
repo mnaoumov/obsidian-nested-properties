@@ -36,6 +36,7 @@ export class Plugin extends PluginBase {
     this.addChild(
       new PluginSettingsTabComponent({
         commandHandlerComponent: this.commandHandlerComponent,
+        gitHubRepo: 'mnaoumov/obsidian-nested-properties',
         plugin: this,
         pluginSettingsTab: new PluginSettingsTab({
           plugin: this,
