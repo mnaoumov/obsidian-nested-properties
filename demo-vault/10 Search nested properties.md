@@ -7,7 +7,7 @@ book:
 ---
 # Search nested properties
 
-Obsidian's built-in search understands *top-level* property operators like `[author]` or `[status: done]`, but out of the box it cannot reach into nested frontmatter such as `book.author`. This plugin teaches Obsidian's **own search** to understand nested paths - so you just type the query into the normal search bar, and results appear in the search pane like any other query. No separate command, and no Base required.
+Obsidian's built-in search understands *top-level* property operators like `[author]` or `[status: done]`, but out of the box it cannot reach into nested properties such as `book.author`. This plugin teaches Obsidian's **own search** to understand nested paths - so you just type the query into the normal search bar, and results appear in the search pane like any other query. No separate command, and no Base required.
 
 Write the nested key as a dotted path inside the property brackets:
 
@@ -31,7 +31,7 @@ caption: Seed search demo notes
 await require('/demoSetup.ts').seedSearchDemoNotes(app);
 ```
 
-Manual equivalent: add your own notes with nested `book` frontmatter.
+Manual equivalent: add your own notes with a nested `book` property.
 
 **Step 2.** Search for `[book.genres: fantasy]`. The button opens Obsidian's own search pane with that query typed in.
 
