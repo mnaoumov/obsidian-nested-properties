@@ -33,6 +33,7 @@ Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing 
 | Docs site build   | `npm run docs:build`       |
 | Demo film         | `npm run capture:films`    |
 | Commit (wizard)   | `npm run commit`           |
+| Release (local)   | `npm run release`          |
 
 ## Architecture
 
@@ -69,3 +70,7 @@ Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing 
 ## The README hero film
 
 `src/captures/nested-tree.desktop-capture.integration.test.ts` records the README's hero film into `demo-films/` (gitignored), and `npm run capture:films` encodes it into `images/films/nested-tree.{gif,mp4,png}`, which are committed. It runs in its own `capture-films:desktop` project, and `capture-screenshots:desktop` is narrowed to `src/demo/`, so neither capture re-records the other's files.
+
+## Releasing
+
+A release is cut on CI by `.github/workflows/release.yml`, a `workflow_dispatch` caller of `@mnaoumov/obsidian-dev-toolkit`'s `obsidian-plugin-release.yml`: `gh workflow run release.yml -f bump=<major|minor|patch|x.y.z>`, with `-f dry-run=true` to stop after the release script's dry run. It runs the gate on the head of `main`, pushes the tag, publishes and attests the release, and only then fast-forwards `main`. It does not pass `integration-command` yet, because a Linux runner has no Obsidian until the toolkit's desktop project downloads one there. The local entry is `npm run release` (the script was `version` until 2026-12-09). The release script refuses a `patch` while a `feat` is unreleased, so pick the bump from every commit since the last tag.
