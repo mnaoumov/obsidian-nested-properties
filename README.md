@@ -32,7 +32,7 @@ The documentation is a demo vault: every feature has a note whose own properties
 
 ### A tree in the Properties panel
 
-YAML frontmatter nests, but Obsidian's Properties panel does not: a nested value shows as raw text. This plugin gives every nested object and list a row of its own, collapsible to any depth, lists of mixed types and lists of objects included. A collapsed row shows a one-line summary of what it holds, and you choose how many levels arrive open, for the whole vault or per note.
+Properties (the YAML frontmatter at the top of the note) can nest, but Obsidian's Properties panel cannot: a nested value shows as raw text. This plugin gives every nested object and list a row of its own, collapsible to any depth, lists of mixed types and lists of objects included. A collapsed row shows a one-line summary of what it holds, and you choose how many levels arrive open, for the whole vault or per note.
 
 <!-- markdownlint-disable MD033 -->
 

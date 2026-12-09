@@ -26,7 +26,7 @@ This note is set to level `2`, so `generated.foo` is open while its two array it
 
 ## Per-note override
 
-The plugin setting applies vault-wide, and any note can override it for itself with a `nestedProperties` property — exactly what this note's own frontmatter does:
+The plugin setting applies vault-wide, and any note can override it for itself with a `nestedProperties` property — exactly what this note's own properties do:
 
 ```yaml
 ---
@@ -61,7 +61,7 @@ await require('/demoSetup.ts').setNoteInitialExpandLevel(app, null);
 
 Manual equivalent: right-click `nestedProperties` and choose **Remove**, then close and reopen the note.
 
-**Start over.** Put this note's frontmatter back to how it shipped, at level `2`:
+**Start over.** Put this note's properties back to how they shipped, at level `2`:
 
 ```code-button
 ---

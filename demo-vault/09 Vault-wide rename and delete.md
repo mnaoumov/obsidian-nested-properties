@@ -17,7 +17,7 @@ Obsidian's built-in `Properties view: Show all properties` lists only *top-level
 
 ## Seed a few notes first
 
-Vault-wide operations only shine across **several** notes. The button below creates a `Vault-wide demo` folder with three project notes that all share `project.meta.owner` and `project.release.channel` (this note shares them too). Manual equivalent: create a couple of notes yourself with the same nested frontmatter.
+Vault-wide operations only shine across **several** notes. The button below creates a `Vault-wide demo` folder with three project notes that all share `project.meta.owner` and `project.release.channel` (this note shares them too). Manual equivalent: create a couple of notes yourself with the same nested properties.
 
 ```code-button
 ---

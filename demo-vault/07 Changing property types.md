@@ -28,7 +28,7 @@ Right-click any nested key and open the **Property type** submenu to convert a v
 
 ### Start over
 
-This is the one walkthrough here that accumulates: each conversion rewrites this note's own frontmatter **and** records the chosen type, which - as step 4 points out - survives a reload. So trying step 3 a second time would otherwise start from the already-converted value.
+This is the one walkthrough here that accumulates: each conversion rewrites this note's own properties **and** records the chosen type, which - as step 4 points out - survives a reload. So trying step 3 a second time would otherwise start from the already-converted value.
 
 ```code-button
 ---
@@ -37,4 +37,4 @@ caption: Reset this note's properties and forget the saved types
 await require('/demoSetup.ts').resetPropertyTypesDemo(app);
 ```
 
-Manual equivalent: restore this note's frontmatter by hand, and reset each property's type back to the one Obsidian infers. Only the types this note's own keys use are forgotten - anything you set elsewhere is untouched.
+Manual equivalent: restore this note's properties by hand, and reset each property's type back to the one Obsidian infers. Only the types this note's own keys use are forgotten - anything you set elsewhere is untouched.
