@@ -82,6 +82,23 @@ const DEMO_VAULT_TEST_FILES = 'src/**/*.demo-vault.integration.test.ts';
  */
 const DEMO_VAULT_TIMEOUT_IN_MILLISECONDS = 600_000;
 
+/**
+ * `obsidian-integration-testing`'s plain global setup, which the harness-plugin one below replaces.
+ */
+const PLAIN_GLOBAL_SETUP = 'obsidian-integration-testing/vitest-global-setup-plugin';
+
+/**
+ * The global setup that also seeds and enables `@mnaoumov/obsidian-dev-toolkit`'s integration-test harness plugin,
+ * which publishes `@mnaoumov/obsidian-lib` in the renderer.
+ */
+const HARNESS_PLUGIN_GLOBAL_SETUP = '@mnaoumov/obsidian-dev-toolkit/integration-test-vitest-global-setup';
+
+/**
+ * The per-worker endpoint that merges that library into every `evalInObsidian` closure's `lib`, so a closure
+ * calls `lib.ensureLoadedViewOfType` and the rest of `@mnaoumov/obsidian-lib` directly.
+ */
+const LIB_SETUP_FILE = '@mnaoumov/obsidian-dev-toolkit/integration-test-setup';
+
 export const config = defineObsidianPluginVitestConfig({
   customProjects(context: ObsidianPluginVitestConfigContext): TestProjectConfiguration[] {
     return [
@@ -121,9 +138,22 @@ export const config = defineObsidianPluginVitestConfig({
           globalSetup: ['./scripts/demo-vault-global-setup.ts'],
           include: [DEMO_VAULT_TEST_FILES],
           name: 'integration-tests:demo-vault',
+          // Its vault is the demo vault, which does not seed the harness plugin, so its closures get no library.
+          setupFiles: toArray(context.desktop.setupFiles).filter((setupFile) => setupFile !== LIB_SETUP_FILE),
           testTimeout: DEMO_VAULT_TIMEOUT_IN_MILLISECONDS
         }
       }
     ];
+  },
+  // The after-layout-ready project derives its global setup from the desktop one, so it gets the harness plugin too.
+  editContext(context: ObsidianPluginVitestConfigContext): void {
+    for (const project of [context.android, context.desktop, context.desktopPerformance]) {
+      project.globalSetup = toArray(project.globalSetup).map((globalSetup) => globalSetup === PLAIN_GLOBAL_SETUP ? HARNESS_PLUGIN_GLOBAL_SETUP : globalSetup);
+      project.setupFiles = [...toArray(project.setupFiles), LIB_SETUP_FILE];
+    }
   }
 });
+
+function toArray(value: string | string[] | undefined): string[] {
+  return value === undefined ? [] : [value].flat();
+}
