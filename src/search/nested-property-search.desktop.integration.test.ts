@@ -18,8 +18,6 @@
  * `*.cross-platform.integration.test.ts`.
  */
 
-import type { SearchView } from '@obsidian-typings/obsidian-public-latest';
-
 import { evalInObsidian } from 'obsidian-integration-testing';
 import { getTemporaryVault } from 'obsidian-integration-testing/vitest-global-setup-plugin';
 import {
@@ -28,13 +26,13 @@ import {
   it
 } from 'vitest';
 
-// The closure drives the internal global-search view typed by `obsidian-typings`. `as` casts and type imports
-// are compile-time only, so no runtime import is needed inside the closure.
+// The closure drives the internal global-search view typed by `obsidian-typings`, reached through the harness
+// `lib`'s `ensureLoadedViewOfType`, which loads a deferred Search leaf or creates one, and types the view.
 
 describe('Native search understands nested properties', () => {
   it('returns the note whose nested property matches and not the one that does not', async () => {
     const result = await evalInObsidian({
-      async callback({ app, lib: { waitUntil } }) {
+      async callback({ app, lib: { ensureLoadedViewOfType, waitUntil } }) {
         /*
          * Under the transport's ~30s per-closure cap, not at it.
          * SIX waits share this one budget, not the two that are visible here: `runQuery` declares the
@@ -74,16 +72,7 @@ describe('Native search understands nested properties', () => {
             timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS
           });
 
-          const existingSearchLeaf = app.workspace.getLeavesOfType('search')[0];
-          const searchLeaf = existingSearchLeaf ?? app.workspace.getLeftLeaf(false);
-          if (!searchLeaf) {
-            throw new Error('could not obtain a search leaf');
-          }
-          if (!existingSearchLeaf) {
-            await searchLeaf.setViewState({ type: 'search' });
-          }
-          const searchViewUnknown: unknown = searchLeaf.view;
-          const searchView = searchViewUnknown as SearchView;
+          const searchView = await ensureLoadedViewOfType({ app, side: 'left', viewType: 'search' });
 
           // `startSearch` empties the result list synchronously then repopulates asynchronously, so waiting
           // on the expected end-state (the match present, or — for the negative control — absent) settles
@@ -144,7 +133,7 @@ describe('Native search understands nested properties', () => {
   // native row looks the dotted key up as a flat top-level key.
   it('shows the nested value on the result line of a nested-property match', async () => {
     const result = await evalInObsidian({
-      async callback({ app, lib: { waitUntil } }) {
+      async callback({ app, lib: { ensureLoadedViewOfType, waitUntil } }) {
         // Under the transport's ~30s per-closure cap: one cache wait plus four `readMatchLines` waits.
         const WAIT_TIMEOUT_IN_MILLISECONDS = 4000;
         const FOLDER = 'np-search-lines';
@@ -173,17 +162,7 @@ describe('Native search understands nested properties', () => {
             timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS
           });
 
-          const existingSearchLeaf = app.workspace.getLeavesOfType('search')[0];
-          const searchLeaf = existingSearchLeaf ?? app.workspace.getLeftLeaf(false);
-          if (!searchLeaf) {
-            throw new Error('could not obtain a search leaf');
-          }
-          if (!existingSearchLeaf) {
-            await searchLeaf.setViewState({ type: 'search' });
-          }
-          await app.workspace.revealLeaf(searchLeaf);
-          const searchViewUnknown: unknown = searchLeaf.view;
-          const searchView = searchViewUnknown as SearchView;
+          const searchView = await ensureLoadedViewOfType({ app, shouldReveal: true, side: 'left', viewType: 'search' });
 
           // Rows are drawn lazily, as the result scrolls into view; drawing them here is the native call
           // the view itself makes, so the lines read back are the ones a user sees.

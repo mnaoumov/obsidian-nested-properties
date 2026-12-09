@@ -15,10 +15,12 @@ import type {
 import type { App } from 'obsidian';
 
 import { MonkeyAroundComponent } from '@mnaoumov/obsidian-lib/components/monkey-around-component';
+import { getLoadedViewOfType } from '@mnaoumov/obsidian-lib/view-of-type';
 import {
   castTo,
   getPrototypeOf
 } from '@mnaoumov/typescript-lib/object-utils';
+import { ViewType } from '@obsidian-typings/obsidian-public-latest/implementations';
 
 import { collectNestedPropertyEntries } from '../nested-values/nested-property-paths.ts';
 import {
@@ -178,7 +180,8 @@ export class NestedPropertySearchPatchComponent extends MonkeyAroundComponent {
   }
 
   private installBootstrapPatch(): void {
-    const searchView: unknown = this.app.workspace.getLeavesOfType('search')[0]?.view;
+    // Only a loaded Search leaf is taken, never a deferred placeholder; the shape check stays as feature detection.
+    const searchView: unknown = getLoadedViewOfType(this.app, ViewType.Search);
     if (!isSearchView(searchView)) {
       return;
     }

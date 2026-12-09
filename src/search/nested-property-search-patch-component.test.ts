@@ -24,6 +24,7 @@ interface FakeFileResultInstance {
 }
 
 interface FakeLeaf {
+  readonly isDeferred: boolean;
   readonly view: object;
 }
 
@@ -97,6 +98,7 @@ interface SearchViewSetup {
 interface SearchViewSetupOptions {
   readonly dom?: unknown;
   readonly hasSearchLeaf?: boolean;
+  readonly isSearchLeafDeferred?: boolean;
   readonly searchQueryConstructor?: unknown;
 }
 
@@ -235,6 +237,10 @@ function setup(options: SearchViewSetupOptions = {}): SearchViewSetup {
     public dom = options.dom;
     public searchQuery = searchQueryConstructor === undefined ? undefined : { constructor: searchQueryConstructor };
 
+    public getViewType(): string {
+      return 'search';
+    }
+
     public startSearch(): void {
       // Native no-op; the patch wraps this.
     }
@@ -245,7 +251,9 @@ function setup(options: SearchViewSetupOptions = {}): SearchViewSetup {
   appMock.workspace.onLayoutReady = vi.fn((callback: () => void) => {
     callback();
   });
-  const leaves: FakeLeaf[] = hasSearchLeaf ? [{ view: searchView }] : [];
+  // The view-of-type helper takes a leaf only when its view type is registered and the leaf is not deferred.
+  appMock.viewRegistry.registerView('search', castTo<Parameters<typeof appMock.viewRegistry.registerView>[1]>(() => searchView));
+  const leaves: FakeLeaf[] = hasSearchLeaf ? [{ isDeferred: options.isSearchLeafDeferred ?? false, view: searchView }] : [];
   appMock.workspace.getLeavesOfType = castTo<typeof appMock.workspace.getLeavesOfType>(vi.fn(() => leaves));
   const app = appMock.asOriginalType__();
 
@@ -277,6 +285,13 @@ describe('NestedPropertySearchPatchComponent', () => {
 
   it('does not install the bootstrap patch when there is no search leaf', () => {
     const { prototype, startSearch } = setup({ hasSearchLeaf: false });
+    const original = prototype.match;
+    startSearch();
+    expect(prototype.match).toBe(original);
+  });
+
+  it('does not install the bootstrap patch when the only search leaf is deferred', () => {
+    const { prototype, startSearch } = setup({ isSearchLeafDeferred: true });
     const original = prototype.match;
     startSearch();
     expect(prototype.match).toBe(original);
