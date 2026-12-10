@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 1.12.0
+
+This release has 1 new feature and 6 documentation changes. 7 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **settings:** link the update notice straight to the repository changelog
+
+### Documentation
+
+- say properties, not frontmatter, in user-facing text
+- rework the README into the four-audience skeleton
+- add the README hero film of the nested tree
+- build the documentation site from the demo vault
+- reword the plugin description to say properties
+- write each hotkey as one code span
+
 ## 1.11.0
 
 This release has 3 new features, 2 fixes and 8 documentation changes. 4 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
