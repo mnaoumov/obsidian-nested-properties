@@ -43,4 +43,4 @@ Focus a row first: click a property's name and press **Escape**, which leaves th
 
 **Step 6.** On any nested row, press **Delete** to remove it.
 
-**Start over.** Switch to Source mode and put the frontmatter back as it is shown at the top of this note's source, or re-download the demo vault.
+**Start over.** Switch to Source mode and put the properties back as they are shown at the top of this note's source, or re-download the demo vault.

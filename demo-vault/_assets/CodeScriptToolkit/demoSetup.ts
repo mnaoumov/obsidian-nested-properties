@@ -80,7 +80,7 @@ export async function resetPropertyTypesDemo(app: App): Promise<void> {
 
   await replaceFrontmatter(app, NOTE_PATH, ORIGINAL_FRONTMATTER);
   await forgetDemoPropertyTypes(app);
-  new Notice('Property-type demo reset — frontmatter and saved types are back to how they shipped.');
+  new Notice('Property-type demo reset — properties and saved types are back to how they shipped.');
 }
 
 // Runs one of the plugin's vault-wide commands. Both open a picker, so the choosing stays yours - this
