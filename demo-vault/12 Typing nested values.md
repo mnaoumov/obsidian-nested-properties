@@ -44,4 +44,4 @@ To keep a value like `{ a: 1 }` as literal text, turn the conversion off in **Se
 
 **Step 4.** Click the value of `tags-to-add`, replace it with `[]`, and press **Enter**. `tags-to-add` becomes an empty list with the cursor in it: type `first`, press **Enter**, type `second`, press **Enter**. The list now holds both, and your hands never left the keyboard.
 
-**Start over.** Switch to Source mode and put the frontmatter back as it is shown at the top of this note's source, or re-download the demo vault.
+**Start over.** Switch to Source mode and put the properties back as they are shown at the top of this note's source, or re-download the demo vault.

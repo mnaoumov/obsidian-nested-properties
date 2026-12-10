@@ -22,4 +22,4 @@ Pick a suggestion with the arrow keys and **Enter**, or with the mouse. The key 
 
 **Step 3.** Press **Enter**. `author` is added to `book`, and the cursor is in its value.
 
-**Start over.** Switch to Source mode and put the frontmatter back as it is shown at the top of this note's source, or re-download the demo vault.
+**Start over.** Switch to Source mode and put the properties back as they are shown at the top of this note's source, or re-download the demo vault.
