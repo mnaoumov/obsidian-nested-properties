@@ -13,6 +13,7 @@ import {
   didDeleteNestedProperty,
   didRenameNestedProperty,
   getNestedPropertyValue,
+  hasNestedPropertyOccurrence,
   resolveNestedPropertyKeys
 } from './nested-property-paths.ts';
 
@@ -258,5 +259,47 @@ describe('buildNestedPropertyUpdate', () => {
 
   it('returns null when an intermediate value is not an object', () => {
     expect(buildNestedPropertyUpdate({ frontmatter: { book: { meta: 'scalar' } }, path: 'book.meta.year', value: 1 })).toBeNull();
+  });
+});
+
+describe('hasNestedPropertyOccurrence', () => {
+  const frontmatter: GenericObject = {
+    Book: { Author: 'Ursula', meta: { year: null } },
+    songs: [{ title: 'A' }, { artist: 'B' }],
+    title: 'Lathe'
+  };
+
+  it('finds a nested key case-insensitively', () => {
+    expect(hasNestedPropertyOccurrence(frontmatter, 'book.author')).toBe(true);
+  });
+
+  it('counts a key whose value is null', () => {
+    expect(hasNestedPropertyOccurrence(frontmatter, 'book.meta.year')).toBe(true);
+  });
+
+  it('finds a per-field key in any item of a list', () => {
+    expect(hasNestedPropertyOccurrence(frontmatter, 'songs.artist')).toBe(true);
+  });
+
+  it('finds a per-item key only in that item', () => {
+    expect(hasNestedPropertyOccurrence(frontmatter, 'songs.0.title')).toBe(true);
+    expect(hasNestedPropertyOccurrence(frontmatter, 'songs.0.artist')).toBe(false);
+    expect(hasNestedPropertyOccurrence(frontmatter, 'songs.5.title')).toBe(false);
+  });
+
+  it('returns false for a missing key', () => {
+    expect(hasNestedPropertyOccurrence(frontmatter, 'book.publisher')).toBe(false);
+  });
+
+  it('returns false through a scalar', () => {
+    expect(hasNestedPropertyOccurrence(frontmatter, 'title.length')).toBe(false);
+  });
+
+  it('returns false for a top-level key', () => {
+    expect(hasNestedPropertyOccurrence(frontmatter, 'title')).toBe(false);
+  });
+
+  it('leaves a literal dotted top-level key to Obsidian', () => {
+    expect(hasNestedPropertyOccurrence({ 'book': { author: 'y' }, 'book.author': 'x' }, 'book.author')).toBe(false);
   });
 });
