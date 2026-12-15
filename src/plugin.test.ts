@@ -20,6 +20,7 @@ import type { PluginSettings } from './settings/plugin-settings.ts';
 
 import { Plugin } from './plugin.ts';
 import { NestedPropertyRendererComponent } from './properties-editor/nested-property-renderer.ts';
+import { NestedPropertyOccurrencesPatchComponent } from './properties-view/nested-property-occurrences-patch-component.ts';
 import { NestedPropertySearchPatchComponent } from './search/nested-property-search-patch-component.ts';
 import { NestedPropertyVaultOpsComponent } from './vault-ops/nested-property-vault-ops-component.ts';
 
@@ -95,6 +96,10 @@ vi.mock('./search/nested-property-search-patch-component.ts', async () => ({
   NestedPropertySearchPatchComponent: await loadablePlainComponentStub()
 }));
 
+vi.mock('./properties-view/nested-property-occurrences-patch-component.ts', async () => ({
+  NestedPropertyOccurrencesPatchComponent: await loadablePlainComponentStub()
+}));
+
 // `OpenDemoVaultCommandHandler` is registered through the real `commandHandlerComponent`, which calls
 // `buildCommand()` then `onRegistered()` on each handler — so the stub must supply both (a minimal command
 // and a noop) to keep that real registration path working; the constructor spy is what the test asserts on.
@@ -130,6 +135,7 @@ const MockUndoBulkOperationCommandHandler = vi.mocked(UndoBulkOperationCommandHa
 const MockNestedPropertyRendererComponent = vi.mocked(NestedPropertyRendererComponent);
 const MockNestedPropertyVaultOpsComponent = vi.mocked(NestedPropertyVaultOpsComponent);
 const MockNestedPropertySearchPatchComponent = vi.mocked(NestedPropertySearchPatchComponent);
+const MockNestedPropertyOccurrencesPatchComponent = vi.mocked(NestedPropertyOccurrencesPatchComponent);
 const MockOpenDemoVaultCommandHandler = vi.mocked(OpenDemoVaultCommandHandler);
 
 const manifest: PluginManifest = {
@@ -265,6 +271,15 @@ describe('Plugin', () => {
 
       expect(addChildSpy).toHaveBeenCalledWith(instanceOf(MockNestedPropertySearchPatchComponent));
       expect(MockNestedPropertySearchPatchComponent.mock.calls[0]?.[0]?.app).toBe(app);
+    });
+
+    it('should add NestedPropertyOccurrencesPatchComponent as a child with the app', async () => {
+      const plugin = new Plugin(app, manifest);
+      const addChildSpy = vi.spyOn(plugin, 'addChild');
+      await plugin.onload();
+
+      expect(addChildSpy).toHaveBeenCalledWith(instanceOf(MockNestedPropertyOccurrencesPatchComponent));
+      expect(MockNestedPropertyOccurrencesPatchComponent.mock.calls[0]?.[0]?.app).toBe(app);
     });
 
     it('should commit bulk operations only while the setting is on', async () => {

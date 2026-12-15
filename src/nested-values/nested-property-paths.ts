@@ -262,6 +262,24 @@ export function getNestedPropertyValue(frontmatter: GenericObject, path: string)
 }
 
 /**
+ * Whether a note carries a nested property, for counting how many notes use it (issue #20).
+ *
+ * The path is spelled the way the plugin stores a nested type in `types.json`: each segment is a key, matched
+ * case-insensitively; inside a list a numeric segment names that item (`versions.0.released`), and any other
+ * segment looks into every item (`versions.released`, the per-field key shared by all the items). The property
+ * counts as present when its key is there, whatever its value, as Obsidian counts a top-level key.
+ *
+ * @param frontmatter - The note's frontmatter.
+ * @param path - The dotted path (e.g. `book.author`).
+ * @returns `true` when the property is present, `false` when it is not, when the path is not nested, or when the
+ *   note has a top-level key spelled as the whole dotted path (Obsidian already counts that one).
+ */
+export function hasNestedPropertyOccurrence(frontmatter: GenericObject, path: string): boolean {
+  const segments = splitPath(path);
+  return !(segments.length < MIN_NESTED_SEGMENT_COUNT) && findKey(frontmatter, path) === null && hasOccurrenceAt(frontmatter, segments);
+}
+
+/**
  * Resolves a dotted nested property path against a note's frontmatter, matching each segment's key
  * case-insensitively (an exact spelling wins), as Obsidian matches top-level property names.
  *
@@ -293,6 +311,25 @@ function findKey($object: GenericObject, name: string): null | string {
   }
   const lowerName = name.toLowerCase();
   return Object.keys($object).find((key) => key.toLowerCase() === lowerName) ?? null;
+}
+
+function hasOccurrenceAt(value: unknown, segments: readonly string[]): boolean {
+  const [segment, ...restSegments] = segments;
+  if (segment === undefined) {
+    return true;
+  }
+  if (Array.isArray(value)) {
+    if (/^\d+$/.test(segment)) {
+      const index = Number(segment);
+      return index < value.length && hasOccurrenceAt(value[index], restSegments);
+    }
+    return value.some((item) => hasOccurrenceAt(item, segments));
+  }
+  if (!isPlainObject(value)) {
+    return false;
+  }
+  const key = findKey(value, segment);
+  return key !== null && hasOccurrenceAt(value[key], restSegments);
 }
 
 function isAncestorOrSame(candidateAncestor: string, path: string): boolean {

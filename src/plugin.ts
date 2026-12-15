@@ -9,6 +9,7 @@ import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
 
 import { NestedPropertyBasesPatchComponent } from './bases/nested-property-bases-patch-component.ts';
 import { NestedPropertyRendererComponent } from './properties-editor/nested-property-renderer.ts';
+import { NestedPropertyOccurrencesPatchComponent } from './properties-view/nested-property-occurrences-patch-component.ts';
 import { EditPropertyLineCommandHandler } from './property-line/edit-property-line-command-handler.ts';
 import { NestedPropertySearchPatchComponent } from './search/nested-property-search-patch-component.ts';
 import { PluginSettingsComponent } from './settings/plugin-settings-component.ts';
@@ -95,6 +96,11 @@ export class Plugin extends PluginBase {
     );
     this.addChild(
       new NestedPropertyBasesPatchComponent({
+        app: this.app
+      })
+    );
+    this.addChild(
+      new NestedPropertyOccurrencesPatchComponent({
         app: this.app
       })
     );
