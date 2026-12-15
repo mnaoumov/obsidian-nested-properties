@@ -59,10 +59,10 @@ interface MockDomElement {
   readonly getAttribute: MockFunction;
   readonly getAttributeNames: MockFunction;
   readonly hasClass: MockFunction;
-  readonly insertBefore: MockFunction;
   readonly instanceOf: MockFunction;
   // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- Tests simulate the input being detached before deferred focus.
   isConnected: boolean;
+  readonly prepend: MockFunction;
   readonly querySelector: MockFunction;
   readonly querySelectorAll: MockFunction;
   readonly remove: MockFunction;
@@ -409,9 +409,9 @@ function createMockEl(overrides?: Partial<MockDomElement>): MockDomElement {
     getAttribute: vi.fn(() => null),
     getAttributeNames: vi.fn(() => []),
     hasClass: vi.fn(() => false),
-    insertBefore: vi.fn(),
     instanceOf: vi.fn((type: NodeConstructor) => el instanceof type),
     isConnected: true,
+    prepend: vi.fn(),
     querySelector: vi.fn(() => null),
     querySelectorAll: vi.fn(() => []),
     remove: vi.fn(),
@@ -1479,7 +1479,7 @@ describe('NestedPropertyRenderer', () => {
       const context = createMockContext();
       renderWidget('list', el, ['a'], context);
 
-      expect(keyEl.insertBefore).not.toHaveBeenCalled();
+      expect(keyEl.prepend).not.toHaveBeenCalled();
     });
 
     it('should return focus/type component', () => {

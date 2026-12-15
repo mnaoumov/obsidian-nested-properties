@@ -645,7 +645,7 @@ export class NestedPropertyRendererComponent extends ComponentEx {
       if (keyEl && !keyEl.querySelector('.nested-properties-collapse-btn')) {
         const collapseButton = createDiv('nested-properties-collapse-btn');
         setIcon(collapseButton, 'right-triangle');
-        keyEl.insertBefore(collapseButton, keyEl.firstChild);
+        keyEl.prepend(collapseButton);
         collapseButton.addEventListener('click', ($event) => {
           $event.stopPropagation();
           $event.preventDefault();

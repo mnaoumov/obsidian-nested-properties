@@ -239,10 +239,11 @@ async function reopenExpandLevelNote(app: App, expectedLevel: number | undefined
   }
   const containerEl = reopenedLeaf.view.containerEl;
   const generatedSelector = `.nested-properties-collapsible[data-path="${CSS.escape(note.path)}:generated"]`;
+  const shouldBeCollapsed = expectedLevel === 0;
   await waitFor(() => {
     const generatedEl = containerEl.querySelector(generatedSelector);
-    return generatedEl !== null && generatedEl.hasClass('is-collapsed') === (expectedLevel === 0);
-  }, `The reopened note did not render generated ${expectedLevel === 0 ? 'collapsed' : 'expanded'}.`);
+    return generatedEl?.hasClass('is-collapsed') === shouldBeCollapsed;
+  }, `The reopened note did not render generated ${shouldBeCollapsed ? 'collapsed' : 'expanded'}.`);
 }
 
 // Rewrites a note's whole frontmatter block as text, keeping its body. Text rather than

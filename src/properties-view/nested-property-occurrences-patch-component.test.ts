@@ -45,8 +45,8 @@ function createMetadataTypeManager(propertyNames: readonly string[]): Required<M
     getAllProperties: (): Record<string, object> => Object.fromEntries(propertyNames.map((name) => [name, {}])),
     getPropertyOccurrences(): Record<string, number> {
       const occurrences: Record<string, number> = {};
-      for (const { frontmatter } of caches) {
-        for (const key of Object.keys(frontmatter ?? {})) {
+      for (const { frontmatter = {} } of caches) {
+        for (const key of Object.keys(frontmatter)) {
           occurrences[key] = (occurrences[key] ?? 0) + 1;
         }
       }
