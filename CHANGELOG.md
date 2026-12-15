@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.12.1
+
+This release has 1 fix. 1 maintenance commit (tests, build, CI, refactoring, dependencies) is not listed.
+
+### Fixed
+
+- Property panel not counting nested fields (#20)
+
 ## 1.12.0
 
 This release has 1 new feature and 6 documentation changes. 7 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
