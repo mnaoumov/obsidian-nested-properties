@@ -11,9 +11,11 @@ import {
   collectNestedPropertyEntries,
   collectNestedPropertyPaths,
   didDeleteNestedProperty,
+  didDeleteNestedPropertyOccurrences,
   didRenameNestedProperty,
   getNestedPropertyValue,
   hasNestedPropertyOccurrence,
+  renameNestedPropertyOccurrences,
   resolveNestedPropertyKeys
 } from './nested-property-paths.ts';
 
@@ -301,5 +303,107 @@ describe('hasNestedPropertyOccurrence', () => {
 
   it('leaves a literal dotted top-level key to Obsidian', () => {
     expect(hasNestedPropertyOccurrence({ 'book': { author: 'y' }, 'book.author': 'x' }, 'book.author')).toBe(false);
+  });
+});
+
+describe('didDeleteNestedPropertyOccurrences', () => {
+  it('deletes a nested key case-insensitively and keeps the empty parent', () => {
+    const frontmatter: GenericObject = { Book: { Author: 'Ursula' } };
+    expect(didDeleteNestedPropertyOccurrences(frontmatter, 'book.author')).toBe(true);
+    expect(frontmatter).toEqual({ Book: {} });
+  });
+
+  it('deletes a per-field key from every item of a list', () => {
+    const frontmatter: GenericObject = { songs: [{ title: 'A' }, { artist: 'B', title: 'C' }, 'plain'] };
+    expect(didDeleteNestedPropertyOccurrences(frontmatter, 'songs.title')).toBe(true);
+    expect(frontmatter).toEqual({ songs: [{}, { artist: 'B' }, 'plain'] });
+  });
+
+  it('deletes a deeper per-field key from the items that have its parent', () => {
+    const frontmatter: GenericObject = { songs: [{ meta: { tag: 1 } }, { title: 'B' }] };
+    expect(didDeleteNestedPropertyOccurrences(frontmatter, 'songs.meta.tag')).toBe(true);
+    expect(frontmatter).toEqual({ songs: [{ meta: {} }, { title: 'B' }] });
+  });
+
+  it('deletes a per-item key from that item only', () => {
+    const frontmatter: GenericObject = { songs: [{ title: 'A' }, { title: 'B' }] };
+    expect(didDeleteNestedPropertyOccurrences(frontmatter, 'songs.1.title')).toBe(true);
+    expect(frontmatter).toEqual({ songs: [{ title: 'A' }, {}] });
+  });
+
+  it('deletes nothing for a missing key, a top-level key or a literal dotted key', () => {
+    const frontmatter: GenericObject = { 'book': { author: 'y' }, 'book.author': 'x', 'title': 'Lathe' };
+    expect(didDeleteNestedPropertyOccurrences(frontmatter, 'book.publisher')).toBe(false);
+    expect(didDeleteNestedPropertyOccurrences(frontmatter, 'title')).toBe(false);
+    expect(didDeleteNestedPropertyOccurrences(frontmatter, 'book.author')).toBe(false);
+    expect(didDeleteNestedPropertyOccurrences(frontmatter, 'title.length')).toBe(false);
+    expect(frontmatter).toEqual({ 'book': { author: 'y' }, 'book.author': 'x', 'title': 'Lathe' });
+  });
+});
+
+describe('renameNestedPropertyOccurrences', () => {
+  it('renames a nested key in place, keeping its position among its siblings', () => {
+    const frontmatter: GenericObject = { Book: { Author: 'Ursula', year: 1969 } };
+    expect(renameNestedPropertyOccurrences({ fromPath: 'book.author', frontmatter, toPath: 'book.writer' })).toBe('renamed');
+    expect(Object.keys(frontmatter['Book'] as GenericObject)).toEqual(['writer', 'year']);
+    expect(frontmatter).toEqual({ Book: { writer: 'Ursula', year: 1969 } });
+  });
+
+  it('changes only the case of a key', () => {
+    const frontmatter: GenericObject = { book: { author: 'Ursula' } };
+    expect(renameNestedPropertyOccurrences({ fromPath: 'book.author', frontmatter, toPath: 'book.Author' })).toBe('renamed');
+    expect(frontmatter).toEqual({ book: { Author: 'Ursula' } });
+  });
+
+  it('moves a nested key under another parent, creating the missing parents', () => {
+    const frontmatter: GenericObject = { book: { author: 'Ursula' }, Meta: {} };
+    expect(renameNestedPropertyOccurrences({ fromPath: 'book.author', frontmatter, toPath: 'meta.people.author' })).toBe('renamed');
+    expect(frontmatter).toEqual({ book: {}, Meta: { people: { author: 'Ursula' } } });
+  });
+
+  it('moves a nested key to the top level', () => {
+    const frontmatter: GenericObject = { book: { author: 'Ursula' } };
+    expect(renameNestedPropertyOccurrences({ fromPath: 'book.author', frontmatter, toPath: 'author' })).toBe('renamed');
+    expect(frontmatter).toEqual({ author: 'Ursula', book: {} });
+  });
+
+  it('reports a conflict when the target exists or its parent is not an object', () => {
+    const frontmatter: GenericObject = { book: { author: 'Ursula', writer: 'x' }, title: 'Lathe' };
+    expect(renameNestedPropertyOccurrences({ fromPath: 'book.author', frontmatter, toPath: 'book.writer' })).toBe('conflict');
+    expect(renameNestedPropertyOccurrences({ fromPath: 'book.author', frontmatter, toPath: 'title.author' })).toBe('conflict');
+    expect(renameNestedPropertyOccurrences({ fromPath: 'book.author', frontmatter, toPath: 'TITLE' })).toBe('conflict');
+    expect(frontmatter).toEqual({ book: { author: 'Ursula', writer: 'x' }, title: 'Lathe' });
+  });
+
+  it('refuses a target that is the property\'s own ancestor or descendant', () => {
+    const frontmatter: GenericObject = { book: { author: { first: 'Ursula' } } };
+    expect(renameNestedPropertyOccurrences({ fromPath: 'book.author', frontmatter, toPath: 'book.author.name' })).toBe('unsupported');
+    expect(renameNestedPropertyOccurrences({ fromPath: 'book.author', frontmatter, toPath: 'book' })).toBe('unsupported');
+    expect(renameNestedPropertyOccurrences({ fromPath: 'book.author', frontmatter, toPath: '' })).toBe('unsupported');
+  });
+
+  it('reports a note without the property as absent', () => {
+    const frontmatter: GenericObject = { 'book': { author: 'y' }, 'book.author': 'x' };
+    expect(renameNestedPropertyOccurrences({ fromPath: 'book.publisher', frontmatter, toPath: 'book.x' })).toBe('absent');
+    expect(renameNestedPropertyOccurrences({ fromPath: 'book.author', frontmatter, toPath: 'book.x' })).toBe('absent');
+  });
+
+  it('renames a per-field key in every item of a list', () => {
+    const frontmatter: GenericObject = { songs: [{ title: 'A' }, { artist: 'X', Title: 'B' }, { artist: 'Y' }] };
+    expect(renameNestedPropertyOccurrences({ fromPath: 'songs.title', frontmatter, toPath: 'Songs.name' })).toBe('renamed');
+    expect(frontmatter).toEqual({ songs: [{ name: 'A' }, { artist: 'X', name: 'B' }, { artist: 'Y' }] });
+    expect(Object.keys((frontmatter['songs'] as GenericObject[])[1] ?? {})).toEqual(['artist', 'name']);
+  });
+
+  it('reports a conflict when any item already has the target key', () => {
+    const frontmatter: GenericObject = { songs: [{ title: 'A' }, { name: 'N', title: 'B' }] };
+    expect(renameNestedPropertyOccurrences({ fromPath: 'songs.title', frontmatter, toPath: 'songs.name' })).toBe('conflict');
+    expect(frontmatter).toEqual({ songs: [{ title: 'A' }, { name: 'N', title: 'B' }] });
+  });
+
+  it('refuses to move a key of list items to another parent', () => {
+    const frontmatter: GenericObject = { songs: [{ title: 'A' }] };
+    expect(renameNestedPropertyOccurrences({ fromPath: 'songs.title', frontmatter, toPath: 'albums.title' })).toBe('unsupported');
+    expect(frontmatter).toEqual({ songs: [{ title: 'A' }] });
   });
 });

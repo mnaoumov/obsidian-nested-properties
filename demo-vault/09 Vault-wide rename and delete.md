@@ -66,3 +66,7 @@ Manual equivalent: delete the `Vault-wide demo` and `Search demo` folders.
 On desktop, when the vault is inside a `git` repository, turn on **Settings → `Nested Properties` → Should commit bulk operations** (the `shouldCommitBulkOperations` setting, off by default). Each rename or delete then lands as two commits: `chore: before OP<n>` holds whatever was pending, and `OP<n>: <summary>` holds only what the run changed. The `Undo a bulk operation...` command lists those runs and reverts the one you pick with `git revert`. Manual equivalent: `git revert <sha>` of the `OP<n>` commit.
 
 Only nested paths (two or more segments) are offered; plain top-level keys are still managed by Obsidian's own "All properties" view. When renaming, notes where the target path already exists are skipped so nothing is overwritten.
+
+## From the All properties view
+
+Obsidian's `Properties view: Show all properties` also lists a nested property once its type has been set in the Properties editor, under its dotted path (`project.meta.owner`). Its **Rename** and **Delete** now act on the nested property too: they rewrite every note that carries it, a key of list items in every item, and the types of the property and of the keys under it follow. A note that already has the new name is skipped, with a notice. A key of list items can only be renamed to another key of the same items, and any other new name changes nothing. Bulk-operation commits apply to these runs as well.

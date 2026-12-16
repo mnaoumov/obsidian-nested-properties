@@ -21,6 +21,18 @@ export interface NestedPropertyEntry {
 }
 
 /**
+ * What {@link renameNestedPropertyOccurrences} did to one note.
+ *
+ * - `absent`: the note does not carry the nested property (or carries a top-level key spelled as the whole dotted
+ *   path, which Obsidian renames itself), so nothing changed.
+ * - `conflict`: the target is already there, or one of its parents is not an object, so nothing changed.
+ * - `renamed`: the property was renamed.
+ * - `unsupported`: the property sits inside a list and the target moves it to another parent, which has no
+ *   unambiguous result, or the target is the property's own ancestor or descendant, so nothing changed.
+ */
+export type NestedPropertyRenameResult = 'absent' | 'conflict' | 'renamed' | 'unsupported';
+
+/**
  * A replacement for one top-level frontmatter key that carries a nested property change.
  */
 export interface NestedPropertyUpdate {
@@ -92,9 +104,35 @@ interface DidRenameNestedPropertyParams {
   readonly toPath: string;
 }
 
+/**
+ * Parameters for {@link renameNestedPropertyOccurrences}.
+ */
+interface RenameNestedPropertyOccurrencesParams {
+  /**
+   * The dotted path of the property to rename, spelled as Obsidian lists it (e.g. `book.author`, or
+   * `songs.title` for a key of the items of a list).
+   */
+  readonly fromPath: string;
+
+  /**
+   * The frontmatter object to mutate in place.
+   */
+  readonly frontmatter: GenericObject;
+
+  /**
+   * The dotted path the property should have afterwards. A path with one segment moves it to the top level.
+   */
+  readonly toPath: string;
+}
+
 interface ResolvedNestedProperty {
   readonly keys: string[];
   readonly value: unknown;
+}
+
+interface ResolvedTarget {
+  readonly keys: string[];
+  readonly parent: GenericObject | null;
 }
 
 /**
@@ -204,6 +242,34 @@ export function didDeleteNestedProperty(params: DidDeleteNestedPropertyParams): 
 }
 
 /**
+ * Deletes every occurrence of a nested property from a note's frontmatter in place, for the All properties view's
+ * Delete.
+ *
+ * The path is matched as {@link hasNestedPropertyOccurrence} matches it, so a key of the items of a list
+ * (`songs.title`) is deleted from every item. Empty parent objects are kept, as {@link didDeleteNestedProperty}
+ * keeps them.
+ *
+ * @param frontmatter - The frontmatter object to mutate in place.
+ * @param path - The dotted path (e.g. `book.author`).
+ * @returns `true` when anything was deleted.
+ */
+export function didDeleteNestedPropertyOccurrences(frontmatter: GenericObject, path: string): boolean {
+  const segments = splitPath(path);
+  if (segments.length < MIN_NESTED_SEGMENT_COUNT || findKey(frontmatter, path) !== null) {
+    return false;
+  }
+  const leaf = lastSegment(segments);
+  const parents: GenericObject[] = [];
+  collectLeafParents(frontmatter, segments.slice(0, -1), leaf, parents);
+  for (const parent of parents) {
+    const key = ensureNonNullable(findKey(parent, leaf));
+    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- Removing a user-chosen nested key.
+    delete parent[key];
+  }
+  return parents.length > 0;
+}
+
+/**
  * Renames (or moves) a nested property in the given frontmatter in place.
  *
  * The operation is rejected (returns `false`, leaving the frontmatter untouched) when: the source path
@@ -280,6 +346,64 @@ export function hasNestedPropertyOccurrence(frontmatter: GenericObject, path: st
 }
 
 /**
+ * Renames every occurrence of a nested property in a note's frontmatter in place, for the All properties view's
+ * Rename.
+ *
+ * Keys are matched case-insensitively, as Obsidian matches property names. A property reached through objects
+ * only may move anywhere, its target's missing parents being created; a renamed key keeps its place among its
+ * siblings when it stays in the same object. A key of the items of a list (`songs.title`) is renamed in every
+ * item, but only to another key of the same items (`songs.name`).
+ *
+ * @param params - The parameters.
+ * @returns What was done; the frontmatter is changed only for `renamed`.
+ */
+export function renameNestedPropertyOccurrences(params: RenameNestedPropertyOccurrencesParams): NestedPropertyRenameResult {
+  const { fromPath, frontmatter, toPath } = params;
+  if (!hasNestedPropertyOccurrence(frontmatter, fromPath)) {
+    return 'absent';
+  }
+  const fromSegments = splitPath(fromPath);
+  const toSegments = splitPath(toPath);
+  const lowerFrom = fromPath.toLowerCase();
+  const lowerTo = toPath.toLowerCase();
+  const isAncestorOrDescendant = lowerFrom !== lowerTo && (isAncestorOrSame(lowerFrom, lowerTo) || isAncestorOrSame(lowerTo, lowerFrom));
+  if (toSegments.length === 0 || isAncestorOrDescendant) {
+    return 'unsupported';
+  }
+
+  const fromKeys = resolveNestedPropertyKeys(frontmatter, fromPath);
+  if (fromKeys === null) {
+    return renameListItemKeys(frontmatter, fromSegments, toSegments);
+  }
+
+  const fromParent = resolveParentByKeys(frontmatter, fromKeys);
+  const fromKey = lastSegment(fromKeys);
+  const target = resolveTarget(frontmatter, toSegments);
+  if (target === null) {
+    return 'conflict';
+  }
+  const toLeaf = lastSegment(toSegments);
+  if (target.parent === fromParent) {
+    const existingKey = findKey(fromParent, toLeaf);
+    if (existingKey !== null && existingKey !== fromKey) {
+      return 'conflict';
+    }
+    renameKeyInPlace(fromParent, fromKey, toLeaf);
+    return 'renamed';
+  }
+  if (target.parent !== null && findKey(target.parent, toLeaf) !== null) {
+    return 'conflict';
+  }
+
+  const value = fromParent[fromKey];
+  // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- Removing the old nested key after the move.
+  delete fromParent[fromKey];
+  const toParent = target.parent ?? createParents(frontmatter, target.keys, toSegments);
+  toParent[toLeaf] = value;
+  return 'renamed';
+}
+
+/**
  * Resolves a dotted nested property path against a note's frontmatter, matching each segment's key
  * case-insensitively (an exact spelling wins), as Obsidian matches top-level property names.
  *
@@ -303,6 +427,49 @@ function collectEntriesInto($object: GenericObject, prefix: string, entries: Nes
       collectEntriesInto(value, path, entries);
     }
   }
+}
+
+function collectLeafParents(value: unknown, parentSegments: readonly string[], leaf: string, parents: GenericObject[]): void {
+  const [segment, ...restSegments] = parentSegments;
+  if (Array.isArray(value)) {
+    if (segment !== undefined && /^\d+$/.test(segment)) {
+      collectLeafParents(value[Number(segment)], restSegments, leaf, parents);
+      return;
+    }
+    for (const item of value) {
+      collectLeafParents(item, parentSegments, leaf, parents);
+    }
+    return;
+  }
+  if (!isPlainObject(value)) {
+    return;
+  }
+  if (segment === undefined) {
+    if (findKey(value, leaf) !== null) {
+      parents.push(value);
+    }
+    return;
+  }
+  const key = findKey(value, segment);
+  if (key !== null) {
+    collectLeafParents(value[key], restSegments, leaf, parents);
+  }
+}
+
+function createParents(frontmatter: GenericObject, existingKeys: readonly string[], toSegments: readonly string[]): GenericObject {
+  let current = frontmatter;
+  for (const [index, segment] of toSegments.slice(0, -1).entries()) {
+    const key = existingKeys[index] ?? segment;
+    const next = current[key];
+    if (isPlainObject(next)) {
+      current = next;
+    } else {
+      const created: GenericObject = {};
+      current[key] = created;
+      current = created;
+    }
+  }
+  return current;
 }
 
 function findKey($object: GenericObject, name: string): null | string {
@@ -342,6 +509,41 @@ function isPlainObject(value: unknown): value is GenericObject {
 
 function lastSegment(segments: string[]): string {
   return ensureNonNullable(segments.at(-1));
+}
+
+function renameKeyInPlace(parent: GenericObject, fromKey: string, toKey: string): void {
+  const entries = Object.entries(parent);
+  for (const key of Object.keys(parent)) {
+    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- Rebuilding the object to keep the key order.
+    delete parent[key];
+  }
+  for (const [key, value] of entries) {
+    parent[key === fromKey ? toKey : key] = value;
+  }
+}
+
+function renameListItemKeys(frontmatter: GenericObject, fromSegments: string[], toSegments: string[]): NestedPropertyRenameResult {
+  const fromParentPath = fromSegments.slice(0, -1).join('.').toLowerCase();
+  const toParentPath = toSegments.slice(0, -1).join('.').toLowerCase();
+  if (fromParentPath !== toParentPath) {
+    return 'unsupported';
+  }
+  const fromLeaf = lastSegment(fromSegments);
+  const toLeaf = lastSegment(toSegments);
+  const parents: GenericObject[] = [];
+  collectLeafParents(frontmatter, fromSegments.slice(0, -1), fromLeaf, parents);
+  const renames = parents.map((parent) => ({ fromKey: ensureNonNullable(findKey(parent, fromLeaf)), parent }));
+  const hasConflict = renames.some(({ fromKey, parent }) => {
+    const existingKey = findKey(parent, toLeaf);
+    return existingKey !== null && existingKey !== fromKey;
+  });
+  if (hasConflict) {
+    return 'conflict';
+  }
+  for (const { fromKey, parent } of renames) {
+    renameKeyInPlace(parent, fromKey, toLeaf);
+  }
+  return 'renamed';
 }
 
 function resolveNestedProperty(frontmatter: GenericObject, path: string): null | ResolvedNestedProperty {
@@ -393,6 +595,47 @@ function resolveParent(frontmatter: GenericObject, segments: string[]): GenericO
     current = next;
   }
   return current;
+}
+
+/**
+ * Walks to the parent of the last of the given keys.
+ *
+ * @param frontmatter - The frontmatter to walk.
+ * @param keys - Keys that {@link resolveNestedPropertyKeys} resolved, so every parent along them is an object.
+ * @returns The parent object.
+ */
+function resolveParentByKeys(frontmatter: GenericObject, keys: readonly string[]): GenericObject {
+  let current = frontmatter;
+  for (const key of keys.slice(0, -1)) {
+    current = current[key] as GenericObject;
+  }
+  return current;
+}
+
+/**
+ * Walks a target path's parents as far as they exist, matching keys case-insensitively.
+ *
+ * @param frontmatter - The frontmatter to walk.
+ * @param segments - The target path's segments.
+ * @returns The existing keys along the way and the parent object (`null` while some parent is still missing), or
+ *   `null` when a parent is there but is not an object.
+ */
+function resolveTarget(frontmatter: GenericObject, segments: readonly string[]): null | ResolvedTarget {
+  const keys: string[] = [];
+  let current: GenericObject = frontmatter;
+  for (const segment of segments.slice(0, -1)) {
+    const key = findKey(current, segment);
+    if (key === null) {
+      return { keys, parent: null };
+    }
+    const next = current[key];
+    if (!isPlainObject(next)) {
+      return null;
+    }
+    keys.push(key);
+    current = next;
+  }
+  return { keys, parent: current };
 }
 
 function splitPath(path: string): string[] {
