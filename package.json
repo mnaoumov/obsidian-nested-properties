@@ -1,7 +1,6 @@
 {
   "name": "nested-properties",
   "version": "1.12.1",
-  "description": "Lets you view and edit nested properties (frontmatter).",
   "keywords": [
     "obsidian",
     "obsidian-plugin",

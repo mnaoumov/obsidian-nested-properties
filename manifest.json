@@ -1,7 +1,7 @@
 {
   "author": "mnaoumov",
   "authorUrl": "https://github.com/mnaoumov/",
-  "description": "Lets you view and edit nested properties (frontmatter).",
+  "description": "Shows nested properties as a tree you can open, edit, search and use in Bases, instead of raw YAML.",
   "fundingUrl": "https://www.buymeacoffee.com/mnaoumov",
   "id": "nested-properties",
   "isDesktopOnly": false,
