@@ -6,7 +6,7 @@ This release has 1 fix. 1 maintenance commit (tests, build, CI, refactoring, dep
 
 ### Fixed
 
-- Property panel not counting nested fields (#20)
+- Property panel not counting nested fields ([#20](https://github.com/mnaoumov/obsidian-nested-properties/issues/20))
 
 ## 1.12.0
 
@@ -37,7 +37,7 @@ This release has 3 new features, 2 fixes and 8 documentation changes. 4 maintena
 
 ### Fixed
 
-- Setting the same properties name to different types will prevent the note from opening. (#18)
+- Setting the same properties name to different types will prevent the note from opening. ([#18](https://github.com/mnaoumov/obsidian-nested-properties/issues/18))
 - **deps:** float @mnaoumov/typescript-dev-toolkit to ^11.1.2
 
 ### Documentation
@@ -57,7 +57,7 @@ This release has 1 new feature. Maintenance commits (tests, build, refactoring) 
 
 ### New
 
-- Support for Bases: nested properties such as `note.book.author` now show, sort and edit as ordinary Bases columns, and appear in the Properties picker (#17)
+- Support for Bases: nested properties such as `note.book.author` now show, sort and edit as ordinary Bases columns, and appear in the Properties picker ([#17](https://github.com/mnaoumov/obsidian-nested-properties/issues/17))
 
 ## 1.9.0
 
@@ -65,7 +65,7 @@ This release has 1 new feature. 1 maintenance commit (tests, build, CI, refactor
 
 ### New
 
-- type `[a, b]` or `[]` into a property to make it a list (#15)
+- type `[a, b]` or `[]` into a property to make it a list ([#15](https://github.com/mnaoumov/obsidian-nested-properties/issues/15))
 
 ## 1.8.0
 
@@ -73,7 +73,7 @@ This release has 2 new features and 3 documentation changes. 4 maintenance commi
 
 ### New
 
-- Improve editing using keyboard. (#15)
+- Improve editing using keyboard. ([#15](https://github.com/mnaoumov/obsidian-nested-properties/issues/15))
 - navigate nested properties from the keyboard
 
 ### Documentation
@@ -151,7 +151,7 @@ This release has 1 new feature and 1 fix. 3 maintenance commits (tests, build, C
 
 ### New
 
-- \[FR\] Support properties preview by default (#12)
+- \[FR\] Support properties preview by default ([#12](https://github.com/mnaoumov/obsidian-nested-properties/issues/12))
 
 ### Fixed
 
@@ -219,8 +219,8 @@ This release has 3 new features and 1 documentation change. 1 maintenance commit
 ### New
 
 - re #1
-- \[FR\] Allow finding nested properties via Obsidian's search (#1)
-- \[FR\] Allow nested properties renaming (#6)
+- \[FR\] Allow finding nested properties via Obsidian's search ([#1](https://github.com/mnaoumov/obsidian-nested-properties/issues/1))
+- \[FR\] Allow nested properties renaming ([#6](https://github.com/mnaoumov/obsidian-nested-properties/issues/6))
 
 ### Documentation
 
@@ -240,7 +240,7 @@ This release has 1 new feature. 2 maintenance commits (tests, build, CI, refacto
 
 ### New
 
-- \[FR\] Save nested property type (#8)
+- \[FR\] Save nested property type ([#8](https://github.com/mnaoumov/obsidian-nested-properties/issues/8))
 
 ## 1.2.16
 
@@ -284,7 +284,7 @@ This release has 1 new feature and 1 fix.
 
 ### Fixed
 
-- \[FR\] Command to toggle full word display for nested property keys (#9)
+- \[FR\] Command to toggle full word display for nested property keys ([#9](https://github.com/mnaoumov/obsidian-nested-properties/issues/9))
 
 ## 1.2.11
 
@@ -292,7 +292,7 @@ This release has 1 new feature.
 
 ### New
 
-- \[FR\] Command to toggle full word display for nested property keys (#9)
+- \[FR\] Command to toggle full word display for nested property keys ([#9](https://github.com/mnaoumov/obsidian-nested-properties/issues/9))
 
 ## 1.2.10
 
