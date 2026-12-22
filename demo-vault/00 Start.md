@@ -1,12 +1,22 @@
 # Start here
 
-Welcome to the [Nested Properties](https://github.com/mnaoumov/obsidian-nested-properties/) demo vault. Each note below has **properties** (the YAML frontmatter at the top of the note) that show off one feature - open the note and look at the **Properties** panel at the top to see nested objects and arrays rendered as a collapsible, editable tree.
+%% docs-site: vault-only %%
+
+Welcome to the [Nested Properties](https://github.com/mnaoumov/obsidian-nested-properties/) demo vault.
+
+%% docs-site: end %%
+
+Each note below has **properties** (the YAML frontmatter at the top of the note) that show off one feature - open the note and look at the **Properties** panel at the top to see nested objects and arrays rendered as a collapsible, editable tree.
 
 **How to view a feature:** open a note, then make sure the **Properties** are visible at the top of the editor (they are shown by default here). Expand and collapse the nested properties, right-click a nested key for its context menu, or drag deeply nested rows sideways.
+
+%% docs-site: vault-only %%
 
 > [!TIP] Interactive buttons
 >
 > A couple of notes have **Run** buttons, powered by [`CodeScript Toolkit`](https://github.com/mnaoumov/obsidian-codescript-toolkit/), which this vault installs for you automatically on first open. Every button also has a manual equivalent, so you never strictly need it.
+
+%% docs-site: end %%
 
 ## Structure
 
