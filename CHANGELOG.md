@@ -136,7 +136,7 @@ This release has 5 fixes, 2 improvements and 4 documentation changes. 21 mainten
 ### Improved
 
 - **floating-scrollbar:** stop the cursor handler running on every pointer move
-- **floating-scrollbar:** stop blocking every wheel event in the app
+- **floating-scrollbar:** stop blocking every wheel event in the app ([#13](https://github.com/mnaoumov/obsidian-nested-properties/pull/13), thanks @nelsonlove)
 
 ### Documentation
 
@@ -163,7 +163,7 @@ This release has 1 new feature and 2 fixes. 3 maintenance commits (tests, build,
 
 ### New
 
-- left margin from 144px to 20px re PR #11
+- left margin from 144px to 20px ([#11](https://github.com/mnaoumov/obsidian-nested-properties/pull/11), thanks @mvraa)
 
 ### Fixed
 
