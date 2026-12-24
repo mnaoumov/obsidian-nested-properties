@@ -101,7 +101,7 @@ afterAll(async () => {
   // Turned off only once the run has ended, which the test waits for.
   await evalInObsidian({
     async callback({ app, folderPath, pluginId }): Promise<void> {
-      const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
+      const settingTab: object | undefined = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
       await (settingTab as TestableSettingsTab | undefined)?.pluginSettingsComponent.editAndSave((settings) => {
         settings.shouldCommitBulkOperations = false;
       });
@@ -167,7 +167,7 @@ async function startRenameAcrossVault(): Promise<void> {
       // Under the transport's ~30s per-closure cap: each step lands in well under a second.
       const WAIT_TIMEOUT_IN_MILLISECONDS = 5000;
 
-      const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
+      const settingTab: object | undefined = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
       if (!settingTab) {
         throw new Error(`Settings tab not found for plugin: ${pluginId}`);
       }
