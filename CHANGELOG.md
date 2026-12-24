@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## 1.13.0
+
+This release has 1 new feature, 4 fixes and 4 documentation changes. 3 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **commands:** add `Request a feature` and `Start a discussion`
+
+### Fixed
+
+- **properties-editor:** save a nested property's type without a deprecation warning
+- **settings:** never save the defaults over settings that could not be read
+- **manifest:** give manifest.json the README's one-line description
+- **properties-view:** rename and delete nested properties from the All properties view
+
+### Documentation
+
+- **changelog:** credit the authors of merged pull requests
+- **demo-vault:** leave the start-note welcome out of the docs site
+- **changelog:** link issue references
+- note the local release path for a misspelled issue title
+
 ## 1.12.1
 
 This release has 1 fix. 1 maintenance commit (tests, build, CI, refactoring, dependencies) is not listed.
