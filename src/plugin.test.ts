@@ -7,7 +7,10 @@ import { OpenDemoVaultCommandHandler } from '@mnaoumov/obsidian-lib/command-hand
 import { UndoBulkOperationCommandHandler } from '@mnaoumov/obsidian-lib/command-handlers/undo-bulk-operation-command-handler';
 import { BulkOperationCommitComponent } from '@mnaoumov/obsidian-lib/components/bulk-operation-commit-component';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
-import { App } from 'obsidian-test-mocks/obsidian';
+import {
+  App,
+  Plugin as PluginHost
+} from 'obsidian-test-mocks/obsidian';
 import {
   beforeEach,
   describe,
@@ -108,12 +111,13 @@ vi.mock('./properties-view/nested-property-occurrences-patch-component.ts', asyn
 // `OpenDemoVaultCommandHandler` is registered through the real `commandHandlerComponent`, which calls
 // `buildCommand()` then `onRegistered()` on each handler — so the stub must supply both (a minimal command
 // and a noop) to keep that real registration path working; the constructor spy is what the test asserts on.
-// The command switches also ask every handler `isMenuCommand()`, and neither stub adds a menu item.
+// The command switches also ask every handler `isCommunityCommand()` and `isMenuCommand()`, and neither stub is a community command or adds a menu item.
 vi.mock('@mnaoumov/obsidian-lib/command-handlers/open-demo-vault-command-handler', () => ({
   // eslint-disable-next-line prefer-arrow-callback -- a non-arrow function so it is constructable via `new`.
   OpenDemoVaultCommandHandler: vi.fn(function openDemoVaultCommandHandlerStub() {
     return {
       buildCommand: vi.fn(() => ({ id: 'open-demo-vault', name: 'Open demo vault' })),
+      isCommunityCommand: vi.fn(() => false),
       isMenuCommand: vi.fn(() => false),
       onRegistered: vi.fn()
     };
@@ -129,6 +133,7 @@ vi.mock('@mnaoumov/obsidian-lib/command-handlers/undo-bulk-operation-command-han
   UndoBulkOperationCommandHandler: vi.fn(function undoBulkOperationCommandHandlerStub() {
     return {
       buildCommand: vi.fn(() => ({ id: 'undo-bulk-operation', name: 'Undo a bulk operation...' })),
+      isCommunityCommand: vi.fn(() => false),
       isMenuCommand: vi.fn(() => false),
       onRegistered: vi.fn()
     };
@@ -329,6 +334,16 @@ describe('Plugin', () => {
       expect(params?.isEnabled()).toBe(false);
       castTo<PluginWithSettings>(plugin).pluginSettingsComponent.settings.shouldCommitBulkOperations = true;
       expect(params?.isEnabled()).toBe(true);
+    });
+
+    it('should register the Report a bug, Request a feature and Start a discussion commands', async () => {
+      const plugin = new Plugin(app, manifest);
+      await plugin.onload();
+
+      const { commands__: commands } = PluginHost.fromOriginalType2__(plugin);
+      expect(commands.has('report-bug')).toBe(true);
+      expect(commands.has('request-feature')).toBe(true);
+      expect(commands.has('start-discussion')).toBe(true);
     });
 
     it('should register the open-demo-vault command handler with the app, plugin id, and version', async () => {
