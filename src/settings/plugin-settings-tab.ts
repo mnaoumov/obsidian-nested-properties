@@ -34,16 +34,18 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           f.createEl('br');
           f.appendText('For example, ');
           appendCodeBlock(f, '{ author: Jane, year: 2024 }');
-          f.appendText(' becomes an object, and ');
+          f.appendText(' becomes an object, ');
+          appendCodeBlock(f, '[a, b]');
+          f.appendText(' a list, and ');
           appendCodeBlock(f, '[{ name: a }, { name: b }]');
           f.appendText(' a list of objects. ');
           appendCodeBlock(f, '{}');
           f.appendText(' starts an empty object.');
           f.createEl('br');
-          f.appendText('Wikilinks, ');
+          f.appendText('A wikilink such as ');
+          appendCodeBlock(f, '[[note]]');
+          f.appendText(' and ');
           appendCodeBlock(f, '{{templates}}');
-          f.appendText(' and plain lists such as ');
-          appendCodeBlock(f, '[a, b]');
           f.appendText(' stay as typed.');
         }),
         name: 'Should convert flow collections',

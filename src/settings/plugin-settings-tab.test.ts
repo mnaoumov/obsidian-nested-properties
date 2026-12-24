@@ -37,6 +37,11 @@ const EXPECTED_BOUND_KEYS: (keyof PluginSettings)[] = [
   'shouldConvertFlowCollections'
 ];
 
+interface DescribedDefinition {
+  readonly desc: DocumentFragment;
+  readonly name: string;
+}
+
 interface VisibleDefinition {
   readonly name: string;
   readonly visible: () => boolean;
@@ -76,6 +81,16 @@ describe('PluginSettingsTab', () => {
     const tab = createTab();
     callDisplay(tab);
     expect(getBoundKeys().sort()).toEqual([...EXPECTED_BOUND_KEYS].sort());
+  });
+
+  it('should describe a plain list as converted, and only a wikilink and a template as kept', () => {
+    const tab = createTab();
+    const definition = castTo<DescribedDefinition[]>(tab.getSettingDefinitions())
+      .find((candidate) => candidate.name === 'Should convert flow collections');
+    const description = definition?.desc.textContent;
+
+    expect(description).toContain('[a, b] a list');
+    expect(description).toContain('A wikilink such as [[note]] and {{templates}} stay as typed.');
   });
 
   // The commits run the system `git`, which only the desktop app can reach.
