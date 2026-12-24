@@ -62,10 +62,10 @@ async function runActionsScenario(): Promise<ActionsResult> {
         await app.vault.create(PATHS[1] ?? '', '---\nact_book:\n  author: Herbert\n---\n'),
         await app.vault.create(PATHS[2] ?? '', '---\nact_songs:\n  - title: A\n  - title: B\n    artist: X\n---\n')
       ];
-      await app.metadataTypeManager.setType('act_book.author', 'text');
-      await app.metadataTypeManager.setType('act_book.author.first', 'text');
-      await app.metadataTypeManager.setType('act_book.year', 'number');
-      await app.metadataTypeManager.setType('act_songs.title', 'text');
+      await app.metadataTypeManager.setUserType('act_book.author', 'text');
+      await app.metadataTypeManager.setUserType('act_book.author.first', 'text');
+      await app.metadataTypeManager.setUserType('act_book.year', 'number');
+      await app.metadataTypeManager.setUserType('act_songs.title', 'text');
 
       const leaf = app.workspace.getLeaf('tab');
       try {

@@ -137,7 +137,7 @@ export class NestedPropertyAllPropertiesActionsPatchComponent extends MonkeyArou
       await metadataTypeManager.unsetType(key);
       const newKey = `${toPath}${key.slice(fromPath.length)}`;
       if (widget && metadataTypeManager.getAssignedWidget(newKey) === null) {
-        await metadataTypeManager.setType(newKey, widget);
+        await metadataTypeManager.setUserType(newKey, widget);
       }
     }
   }

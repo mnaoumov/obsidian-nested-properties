@@ -237,7 +237,7 @@ describe('nested property type persistence integration', () => {
   it('persists a nested type (including reserved `tags`) under its dotted key', async () => {
     const assignedType = await evalInObsidian({
       callback: async ({ app }) => {
-        await app.metadataTypeManager.setType('object.d', 'tags');
+        await app.metadataTypeManager.setUserType('object.d', 'tags');
         return app.metadataTypeManager.getAssignedWidget('object.d');
       },
       contextId,
@@ -250,7 +250,7 @@ describe('nested property type persistence integration', () => {
   it('renders a nested scalar with its persisted (assigned) type', { retry: 3 }, async () => {
     const propertyType = await evalInObsidian({
       callback: async ({ app, context: { markdownView } }) => {
-        await app.metadataTypeManager.setType('object.d', 'number');
+        await app.metadataTypeManager.setUserType('object.d', 'number');
         const data = markdownView.metadataEditor.serialize();
         markdownView.metadataEditor.synchronize({});
         markdownView.metadataEditor.synchronize(data);
@@ -274,7 +274,7 @@ describe('nested property type persistence integration', () => {
   it('applies a collapsed per-field type to every array item', { retry: 3 }, async () => {
     const propertyTypes = await evalInObsidian({
       callback: async ({ app, context: { markdownView } }) => {
-        await app.metadataTypeManager.setType('versions.released', 'number');
+        await app.metadataTypeManager.setUserType('versions.released', 'number');
         const data = markdownView.metadataEditor.serialize();
         markdownView.metadataEditor.synchronize({});
         markdownView.metadataEditor.synchronize(data);

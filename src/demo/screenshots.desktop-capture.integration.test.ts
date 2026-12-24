@@ -230,7 +230,7 @@ async function openKeyContextMenu(keyName: string): Promise<void> {
       const SETTLE_DELAY_IN_MILLISECONDS = 900;
 
       const keyInput = [...document.querySelectorAll('.metadata-property-key-input')]
-        .find((input) => (input.instanceOf(HTMLInputElement) ? input.value : input.textContent) === name);
+        .find((input) => (input instanceof HTMLInputElement ? input.value : input.textContent) === name);
       const keyEl = keyInput?.closest('.metadata-property-key');
       if (!(keyEl instanceof HTMLElement)) {
         throw new TypeError(`No nested key on screen named ${name}`);

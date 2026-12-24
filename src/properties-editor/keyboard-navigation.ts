@@ -102,8 +102,8 @@ export class NestedPropertyKeyboardNavigator {
       return;
     }
 
-    const target = $event.targetNode;
-    if (!target?.instanceOf(HTMLElement) || !target.matches(FOCUS_STOP_SELECTOR)) {
+    const { target } = $event;
+    if (!(target instanceof HTMLElement) || !target.matches(FOCUS_STOP_SELECTOR)) {
       return;
     }
 

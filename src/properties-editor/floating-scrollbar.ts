@@ -1,6 +1,7 @@
 import { AllWindowsEventComponent } from '@mnaoumov/obsidian-lib/components/all-windows-event-component';
 import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
 import { getAllDomWindows } from '@mnaoumov/obsidian-lib/workspace';
+import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { App } from 'obsidian';
 
 const ARROW_SCROLL_PX = 40;
@@ -66,12 +67,8 @@ export class FloatingScrollbarComponent extends ComponentEx {
         if (!this.activeEl || ($event.key !== 'ArrowLeft' && $event.key !== 'ArrowRight')) {
           return;
         }
-        const focusedEl = activeDocument.activeElement;
-        if (
-          focusedEl?.instanceOf(HTMLInputElement)
-          || focusedEl?.instanceOf(HTMLTextAreaElement)
-          || (focusedEl?.instanceOf(HTMLElement) && focusedEl.isContentEditable)
-        ) {
+        const focusedEl = castTo<HTMLElement | null>(activeDocument.activeElement);
+        if (focusedEl?.matches('input, textarea') || focusedEl?.isContentEditable) {
           return;
         }
         this.activeEl.scrollLeft += $event.key === 'ArrowLeft' ? -ARROW_SCROLL_PX : ARROW_SCROLL_PX;
@@ -124,8 +121,8 @@ export class FloatingScrollbarComponent extends ComponentEx {
       return;
     }
 
-    const statusBar = activeDocument.querySelector('.status-bar');
-    const bottomOffset = statusBar?.instanceOf(HTMLElement) ? statusBar.offsetHeight : 0;
+    const statusBar = activeDocument.querySelector<HTMLElement>('.status-bar');
+    const bottomOffset = statusBar?.offsetHeight ?? 0;
     const visibleBottom = activeWindow.innerHeight - bottomOffset;
 
     let best: HTMLElement | null = null;

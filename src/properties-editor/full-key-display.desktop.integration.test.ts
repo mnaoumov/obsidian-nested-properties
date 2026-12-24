@@ -205,7 +205,7 @@ describe('full key display command', () => {
           // The scalar key is rendered natively by Obsidian - not inside `.nested-properties-container`
           // and not a `.nested-properties-collapsible` - so locate it by value among the top-level inputs.
           const keyInput = [...containerEl.querySelectorAll(':scope .metadata-property-key-input')]
-            .find((el) => el.instanceOf(HTMLInputElement) && el.value === SCALAR_KEY && !el.closest('.nested-properties-container'));
+            .find((el) => el instanceof HTMLInputElement && el.value === SCALAR_KEY && !el.closest('.nested-properties-container'));
           if (!(keyInput instanceof HTMLInputElement)) {
             throw new TypeError('top-level scalar key input not found');
           }

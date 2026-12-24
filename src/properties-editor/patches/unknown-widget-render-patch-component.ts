@@ -41,8 +41,8 @@ export class UnknownWidgetRenderPatchComponent extends MonkeyAroundComponent {
         originalArguments: [el, value, context]
       }) => {
         if (isSimpleArray(value)) {
-          const iconEl = el.closest('.metadata-property')?.querySelector(':scope .metadata-property-key .metadata-property-icon');
-          if (iconEl?.instanceOf(HTMLElement)) {
+          const iconEl = el.closest('.metadata-property')?.querySelector<HTMLElement>(':scope .metadata-property-key .metadata-property-icon');
+          if (iconEl) {
             setIcon(iconEl, this.listWidget.icon);
           }
           return this.listWidget.render(el, value, context);

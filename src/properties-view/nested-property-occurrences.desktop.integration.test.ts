@@ -53,7 +53,7 @@ async function runOccurrencesScenario(): Promise<OccurrencesResult> {
         await app.vault.create(PATHS[2] ?? '', '---\ncounted_book:\n  year: 1970\ncounted_songs:\n  - title: C\n---\n')
       ];
       for (const key of TYPE_KEYS) {
-        await app.metadataTypeManager.setType(key, 'text');
+        await app.metadataTypeManager.setUserType(key, 'text');
       }
 
       const leaf = app.workspace.getLeaf('tab');

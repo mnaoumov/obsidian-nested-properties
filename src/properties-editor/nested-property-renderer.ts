@@ -15,6 +15,7 @@ import {
   convertAsyncToSync,
   invokeAsyncSafely
 } from '@mnaoumov/typescript-lib/async';
+import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 import {
   MarkdownView,
@@ -436,7 +437,7 @@ export class NestedPropertyRendererComponent extends ComponentEx {
     if (widget.type === inferredType) {
       await this.app.metadataTypeManager.unsetType(typeKey);
     } else {
-      await this.app.metadataTypeManager.setType(typeKey, widget.type);
+      await this.app.metadataTypeManager.setUserType(typeKey, widget.type);
     }
 
     const converted = convertValue({ targetType: widget.type, value });
@@ -625,8 +626,8 @@ export class NestedPropertyRendererComponent extends ComponentEx {
 
     const rootPath = `${context.sourcePath}:${context.key}`;
 
-    const propertyEl = el.closest('.metadata-property');
-    if (propertyEl?.instanceOf(HTMLElement)) {
+    const propertyEl = el.closest<HTMLElement>('.metadata-property');
+    if (propertyEl) {
       const isExpanded = this.isExpanded({ path: rootPath, sourcePath: context.sourcePath });
       propertyEl.classList.add('nested-properties-collapsible');
       propertyEl.dataset['path'] = rootPath;
@@ -636,8 +637,8 @@ export class NestedPropertyRendererComponent extends ComponentEx {
       propertyEl.setAttribute('aria-expanded', String(isExpanded));
       this.registerCollapsibleRow({ path: rootPath, propertyEl });
 
-      const existingIcon = propertyEl.querySelector(':scope .metadata-property-key .metadata-property-icon');
-      if (existingIcon?.instanceOf(HTMLElement)) {
+      const existingIcon = propertyEl.querySelector<HTMLElement>(':scope .metadata-property-key .metadata-property-icon');
+      if (existingIcon) {
         setIcon(existingIcon, widgetType === LIST_WIDGET_TYPE ? 'lucide-list-tree' : 'lucide-braces');
       }
 
@@ -656,13 +657,13 @@ export class NestedPropertyRendererComponent extends ComponentEx {
       // Size the native key input to its content so the full-key-display toggle (`width: auto`) can
       // expand it. Obsidian's default input width overrides `size` while the toggle is off, so this is
       // inert until the body class is present — mirroring the nested inputs in `renderKeyEl`.
-      const keyInputEl = keyEl?.querySelector(':scope .metadata-property-key-input');
-      if (keyInputEl?.instanceOf(HTMLInputElement)) {
+      const keyInputEl = keyEl?.querySelector<HTMLInputElement>(':scope .metadata-property-key-input');
+      if (keyInputEl) {
         keyInputEl.size = Math.max(1, keyInputEl.value.length);
       }
     }
 
-    if (propertyEl?.instanceOf(HTMLElement)) {
+    if (propertyEl) {
       createSummary({
         onExpand: () => {
           this.setRowExpanded({ isExpanded: true, path: rootPath, propertyEl });
@@ -688,8 +689,8 @@ export class NestedPropertyRendererComponent extends ComponentEx {
     });
 
     window.setTimeout(() => {
-      const metadataContainerEl = containerEl.closest('.metadata-container');
-      if (metadataContainerEl?.instanceOf(HTMLElement)) {
+      const metadataContainerEl = containerEl.closest<HTMLElement>('.metadata-container');
+      if (metadataContainerEl) {
         injectHeaderButtons({
           expansionOverrides: this.expansionOverrides,
           metadataContainerEl,
@@ -712,13 +713,13 @@ export class NestedPropertyRendererComponent extends ComponentEx {
       if (this.pendingFocusKey) {
         const key = this.pendingFocusKey;
         this.pendingFocusKey = null;
-        for (const input of containerEl.querySelectorAll(':scope .metadata-property-key-input')) {
-          if (input.instanceOf(HTMLInputElement) && input.value === key) {
+        for (const input of containerEl.querySelectorAll<HTMLInputElement>(':scope .metadata-property-key-input')) {
+          if (input.value === key) {
             const property = input.closest('.metadata-property');
-            const valueEl = property?.querySelector(':scope > .metadata-property-value');
-            if (valueEl?.instanceOf(HTMLElement)) {
-              const focusTargetEl = valueEl.querySelector('input, textarea, [contenteditable]');
-              if (focusTargetEl?.instanceOf(HTMLElement)) {
+            const valueEl = property?.querySelector<HTMLElement>(':scope > .metadata-property-value');
+            if (valueEl) {
+              const focusTargetEl = valueEl.querySelector<HTMLElement>('input, textarea, [contenteditable]');
+              if (focusTargetEl) {
                 focusTargetEl.focus();
               } else {
                 valueEl.click();
@@ -740,7 +741,7 @@ export class NestedPropertyRendererComponent extends ComponentEx {
       },
       // Obsidian's own row calls this for Enter or ArrowRight: the tree opens and its first row takes the focus.
       focus: (): void => {
-        if (propertyEl?.instanceOf(HTMLElement)) {
+        if (propertyEl) {
           this.setRowExpanded({ isExpanded: true, path: rootPath, propertyEl });
         }
         this.keyboardNavigator.focusFirstStop(containerEl);
@@ -1056,10 +1057,7 @@ export class NestedPropertyRendererComponent extends ComponentEx {
 // Obsidian does not redraw a property's value while the focus is inside it, so a structural change made from
 // inside the tree moves the focus out first.
 function blurActiveElement(): void {
-  const focusedEl = activeDocument.activeElement;
-  if (focusedEl?.instanceOf(HTMLElement)) {
-    focusedEl.blur();
-  }
+  castTo<HTMLElement | null>(activeDocument.activeElement)?.blur();
 }
 
 function collapseAllIn(parentNode: ParentNode, expansionOverrides: Map<string, boolean>): void {
@@ -1271,8 +1269,8 @@ function sizeTopLevelKeyInputs(metadataContainerEl: HTMLElement): void {
   // the object/list keys and nested keys the plugin never set their `size` - without this they stay
   // truncated even when full key display is on. The `size` is inert while the toggle is off, because
   // Obsidian's default input width overrides it until the body class switches to `width: auto`.
-  for (const input of metadataContainerEl.querySelectorAll(':scope .metadata-property-key-input')) {
-    if (input.instanceOf(HTMLInputElement) && !input.closest('.nested-properties-container')) {
+  for (const input of metadataContainerEl.querySelectorAll<HTMLInputElement>(':scope .metadata-property-key-input')) {
+    if (!input.closest('.nested-properties-container')) {
       input.size = Math.max(1, input.value.length);
     }
   }

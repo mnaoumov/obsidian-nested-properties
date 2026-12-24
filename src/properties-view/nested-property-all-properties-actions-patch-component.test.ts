@@ -86,7 +86,7 @@ function load(files: Record<string, string>, shouldDefineMethods = true): TestCo
     value: {
       assignedWidgets: types,
       getAssignedWidget: (key: string): null | string => Object.entries(types).find(([typeKey]) => typeKey === key)?.[1].widget ?? null,
-      setType: vi.fn((key: string, widget: string): Promise<void> => {
+      setUserType: vi.fn((key: string, widget: string): Promise<void> => {
         types[key] = { name: key, widget };
         return noopAsync();
       }),

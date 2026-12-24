@@ -59,7 +59,6 @@ interface MockDomElement {
   readonly getAttribute: MockFunction;
   readonly getAttributeNames: MockFunction;
   readonly hasClass: MockFunction;
-  readonly instanceOf: MockFunction;
   // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- Tests simulate the input being detached before deferred focus.
   isConnected: boolean;
   readonly prepend: MockFunction;
@@ -76,7 +75,6 @@ interface MockDomElement {
 }
 
 type MockFunction = ReturnType<typeof vi.fn>;
-type NodeConstructor = abstract new (...constructorArguments: never[]) => unknown;
 
 // The only allowed thin stubs are kept here. MockHTMLElementBase / MockHTMLInputElementBase back the
 // hand-rolled DOM elements (createMockEl) so instanceof HTMLElement / HTMLInputElement resolve.
@@ -89,11 +87,6 @@ type NodeConstructor = abstract new (...constructorArguments: never[]) => unknow
 const hoisted = vi.hoisted(() => {
   class MockHTMLElementBase {
     public readonly isMockElement = true;
-
-    // Obsidian's `Node.instanceOf`, which the renderer uses in place of `instanceof` to stay correct across windows.
-    public instanceOf(type: NodeConstructor): boolean {
-      return this instanceof type;
-    }
   }
   class MockHTMLInputElementBase extends MockHTMLElementBase {}
 
@@ -326,7 +319,7 @@ interface MockMetadataTypeManager {
   readonly getTypeInfo: MockFunction;
   readonly getWidget: MockFunction;
   readonly registeredTypeWidgets: Record<string, PropertyWidget>;
-  readonly setType: MockFunction;
+  readonly setUserType: MockFunction;
   readonly unsetType: MockFunction;
 }
 
@@ -409,7 +402,6 @@ function createMockEl(overrides?: Partial<MockDomElement>): MockDomElement {
     getAttribute: vi.fn(() => null),
     getAttributeNames: vi.fn(() => []),
     hasClass: vi.fn(() => false),
-    instanceOf: vi.fn((type: NodeConstructor) => el instanceof type),
     isConnected: true,
     prepend: vi.fn(),
     querySelector: vi.fn(() => null),
@@ -518,7 +510,7 @@ describe('NestedPropertyRenderer', () => {
           text: textWidget,
           unknown: unknownWidget
         },
-        setType: vi.fn(() => noopAsync()),
+        setUserType: vi.fn(() => noopAsync()),
         unsetType: vi.fn(() => noopAsync())
       },
       vault: {
@@ -2060,11 +2052,11 @@ describe('NestedPropertyRenderer', () => {
       expect(blurMock).toHaveBeenCalled();
     });
 
-    it('should not blur when active element is not HTMLElement', async () => {
+    it('should not blur when there is no active element', async () => {
       loadRenderer();
 
       vi.stubGlobal('activeDocument', {
-        activeElement: { instanceOf: vi.fn(() => false) },
+        activeElement: null,
         querySelectorAll: vi.fn(() => [])
       });
 
@@ -2116,7 +2108,7 @@ describe('NestedPropertyRenderer', () => {
       }
     });
 
-    it('should persist the chosen type via setType with the global (source-path-stripped) key', async () => {
+    it('should persist the chosen type via setUserType with the global (source-path-stripped) key', async () => {
       loadRenderer();
 
       hoisted.changeTypeChangeModalResult(true);
@@ -2133,7 +2125,7 @@ describe('NestedPropertyRenderer', () => {
         }
       }
 
-      expect(mockApp.metadataTypeManager.setType).toHaveBeenCalledWith('testKey.nested', 'text');
+      expect(mockApp.metadataTypeManager.setUserType).toHaveBeenCalledWith('testKey.nested', 'text');
     });
 
     it('should unsetType when the chosen type equals the inferred type', async () => {
@@ -2154,7 +2146,7 @@ describe('NestedPropertyRenderer', () => {
       }
 
       expect(mockApp.metadataTypeManager.unsetType).toHaveBeenCalledWith('testKey.nested');
-      expect(mockApp.metadataTypeManager.setType).not.toHaveBeenCalled();
+      expect(mockApp.metadataTypeManager.setUserType).not.toHaveBeenCalled();
     });
   });
 
@@ -2617,11 +2609,10 @@ describe('NestedPropertyRenderer', () => {
 
       const collapsibleEl = createMockEl();
 
-      // A native top-level key input (`instanceOf(HTMLInputElement)` true) that is NOT inside a
+      // A native top-level key input (an `HTMLInputElement`) that is NOT inside a
       // `.nested-properties-container` must have its `size` set to its content length.
       const topLevelKeyInput = createMockEl();
       topLevelKeyInput.value = 'a-long-top-level-key';
-      topLevelKeyInput.instanceOf.mockReturnValue(true);
       topLevelKeyInput.closest.mockReturnValue(null);
 
       const metaContainer = createMockEl({
@@ -2662,7 +2653,6 @@ describe('NestedPropertyRenderer', () => {
       // A key input inside a `.nested-properties-container` is the plugin's own - it is left untouched.
       const nestedKeyInput = createMockEl();
       nestedKeyInput.value = 'nested-key';
-      nestedKeyInput.instanceOf.mockReturnValue(true);
       nestedKeyInput.closest.mockReturnValue(createMockEl());
 
       const metaContainer = createMockEl({
@@ -3085,10 +3075,10 @@ describe('NestedPropertyRenderer', () => {
       vi.runAllTimers();
     });
 
-    it('should handle metadataContainerEl that is not HTMLElement', () => {
+    it('should handle a missing metadataContainerEl', () => {
       loadRenderer();
 
-      const containerEl = createMockEl({ closest: vi.fn(() => ({ instanceOf: vi.fn(() => false) })) });
+      const containerEl = createMockEl({ closest: vi.fn(() => null) });
       const el = createMockEl();
       el.createDiv.mockReturnValue(containerEl);
 
@@ -3105,7 +3095,6 @@ describe('NestedPropertyRenderer', () => {
       const propertyEl = createMockEl({ querySelector: vi.fn(() => valueEl) });
       const input = createMockEl();
       input.value = 'target';
-      input.instanceOf.mockReturnValue(true);
       input.closest.mockReturnValue(propertyEl);
 
       const containerEl = createMockEl({
@@ -3132,7 +3121,6 @@ describe('NestedPropertyRenderer', () => {
       const propertyEl = createMockEl({ querySelector: vi.fn(() => valueEl) });
       const input = createMockEl();
       input.value = 'target';
-      input.instanceOf.mockReturnValue(true);
       input.closest.mockReturnValue(propertyEl);
 
       const containerEl = createMockEl({
@@ -3157,7 +3145,6 @@ describe('NestedPropertyRenderer', () => {
 
       const input = createMockEl();
       input.value = 'otherKey';
-      input.instanceOf.mockReturnValue(true);
 
       const containerEl = createMockEl({
         closest: vi.fn(() => null),
@@ -3174,33 +3161,11 @@ describe('NestedPropertyRenderer', () => {
       vi.runAllTimers();
     });
 
-    it('should handle input that is not HTMLInputElement', () => {
-      loadRenderer();
-
-      const input = createMockEl();
-      input.instanceOf.mockReturnValue(false);
-
-      const containerEl = createMockEl({
-        closest: vi.fn(() => null),
-        querySelectorAll: vi.fn(() => [input])
-      });
-
-      const el = createMockEl();
-      el.createDiv.mockReturnValue(containerEl);
-
-      testAccess(renderer).pendingFocusKey = 'someKey';
-
-      const context = createMockContext();
-      renderWidget('object', el, {}, context);
-      vi.runAllTimers();
-    });
-
     it('should handle input with null prop from closest', () => {
       loadRenderer();
 
       const input = createMockEl();
       input.value = 'target';
-      input.instanceOf.mockReturnValue(true);
       input.closest.mockReturnValue(null);
 
       const containerEl = createMockEl({
@@ -3224,7 +3189,6 @@ describe('NestedPropertyRenderer', () => {
       const propertyEl = createMockEl({ querySelector: vi.fn(() => null) });
       const input = createMockEl();
       input.value = 'target';
-      input.instanceOf.mockReturnValue(true);
       input.closest.mockReturnValue(propertyEl);
 
       const containerEl = createMockEl({
@@ -3566,7 +3530,7 @@ describe('NestedPropertyRenderer', () => {
       }
 
       // The type should NOT have been persisted since the user cancelled the lossy-conversion modal.
-      expect(mockApp.metadataTypeManager.setType).not.toHaveBeenCalled();
+      expect(mockApp.metadataTypeManager.setUserType).not.toHaveBeenCalled();
       expect(mockApp.metadataTypeManager.unsetType).not.toHaveBeenCalled();
     });
 
