@@ -51,6 +51,14 @@ describe('getInitialExpandLevel', () => {
     expect(getLevel({ fallbackLevel: 2, frontmatter: { nestedProperties: { initialExpandLevel } } })).toBe(2);
   });
 
+  it.each([
+    ['a string', 'initialExpandLevel: 3'],
+    ['a list', [{ initialExpandLevel: 3 }]],
+    ['null', null]
+  ])('should ignore a mapping that is %s', (_description: string, nestedProperties: unknown) => {
+    expect(getLevel({ fallbackLevel: 2, frontmatter: { nestedProperties } })).toBe(2);
+  });
+
   it('should ignore a plugin setting that is not a valid level, collapsing everything', () => {
     expect(getLevel({ fallbackLevel: -1, frontmatter: null })).toBe(0);
   });
@@ -60,8 +68,12 @@ describe('getInitialExpandLevel', () => {
     const app = castTo<App>({
       metadataCache: {
         getCache: vi.fn(() => cache)
+      },
+      vault: {
+        adapter: { insensitive: false },
+        getAbstractFileByPath: vi.fn(() => null)
       }
     });
-    return getInitialExpandLevel({ app, fallbackLevel: params.fallbackLevel, sourcePath: SOURCE_PATH });
+    return getInitialExpandLevel({ app, fallbackLevel: params.fallbackLevel, pluginName: 'Nested Properties', sourcePath: SOURCE_PATH });
   }
 });

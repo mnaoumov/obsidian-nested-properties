@@ -85,6 +85,7 @@ interface NestedPropertyRendererComponentChangeTypeParams {
 
 interface NestedPropertyRendererComponentConstructorParams {
   readonly app: App;
+  readonly pluginName: string;
   readonly pluginSettingsComponent: PluginSettingsComponent;
 }
 
@@ -254,6 +255,7 @@ export class NestedPropertyRendererComponent extends ComponentEx {
   // replaces every nested row, so the row the keyboard was on is gone.
   private pendingFocus: null | PendingFocus = null;
   private pendingFocusKey: null | string = null;
+  private readonly pluginName: string;
   private readonly pluginSettingsComponent: PluginSettingsComponent;
 
   private get listWidget(): PropertyWidget<MultitextPropertyWidgetComponent> {
@@ -271,6 +273,7 @@ export class NestedPropertyRendererComponent extends ComponentEx {
   public constructor(params: NestedPropertyRendererComponentConstructorParams) {
     super();
     this.app = params.app;
+    this.pluginName = params.pluginName;
     this.pluginSettingsComponent = params.pluginSettingsComponent;
   }
 
@@ -527,6 +530,7 @@ export class NestedPropertyRendererComponent extends ComponentEx {
     const initialExpandLevel = getInitialExpandLevel({
       app: this.app,
       fallbackLevel: this.pluginSettingsComponent.settings.initialExpandLevel,
+      pluginName: this.pluginName,
       sourcePath
     });
     return getPathDepth(path) < initialExpandLevel;
