@@ -55,6 +55,7 @@ export class Plugin extends PluginBase {
     const nestedPropertyRendererComponent = this.addChild(
       new NestedPropertyRendererComponent({
         app: this.app,
+        pluginName: this.manifest.name,
         pluginSettingsComponent
       })
     );

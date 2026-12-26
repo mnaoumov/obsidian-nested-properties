@@ -324,7 +324,13 @@ interface MockMetadataTypeManager {
 }
 
 interface MockVault {
+  readonly adapter: MockVaultAdapter;
+  readonly getAbstractFileByPath: MockFunction;
   readonly getMarkdownFiles: MockFunction;
+}
+
+interface MockVaultAdapter {
+  readonly insensitive: boolean;
 }
 
 interface MockWorkspace {
@@ -514,6 +520,8 @@ describe('NestedPropertyRenderer', () => {
         unsetType: vi.fn(() => noopAsync())
       },
       vault: {
+        adapter: { insensitive: false },
+        getAbstractFileByPath: vi.fn(() => null),
         getMarkdownFiles: vi.fn(() => [])
       },
       workspace: {
@@ -562,6 +570,7 @@ describe('NestedPropertyRenderer', () => {
 
     renderer = new NestedPropertyRendererComponent({
       app: castTo<App>(mockApp),
+      pluginName: 'Nested Properties',
       pluginSettingsComponent: mockPluginSettingsComponent
     });
   });
