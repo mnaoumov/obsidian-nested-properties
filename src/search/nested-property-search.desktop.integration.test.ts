@@ -164,7 +164,7 @@ describe('Native search understands nested properties', () => {
 
           const searchView = await ensureLoadedViewOfType({ app, shouldReveal: true, side: 'left', viewType: 'search' });
 
-          // Rows are drawn lazily, as the result scrolls into view; drawing them here is the native call
+          // Rows are drawn on demand, as the result scrolls into view; drawing them here is the native call
           // the view itself makes, so the lines read back are the ones a user sees.
           async function readMatchLines(query: string): Promise<string[]> {
             searchView.setQuery(query);
