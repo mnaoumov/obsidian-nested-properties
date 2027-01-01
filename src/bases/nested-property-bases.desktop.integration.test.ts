@@ -112,6 +112,10 @@ async function runBasesScenario(): Promise<BasesResult> {
             }
             const propertiesButtonEl = containerEl.querySelector<HTMLElement>(':scope .bases-toolbar-properties-menu .text-icon-button');
             if (propertiesButtonEl) {
+              // The suites that rename and delete across the vault leave their result notices up, and one covers this button.
+              for (const noticeEl of activeDocument.querySelectorAll(':scope .notice')) {
+                noticeEl.remove();
+              }
               await clickElement({ element: propertiesButtonEl });
             }
             return false;
