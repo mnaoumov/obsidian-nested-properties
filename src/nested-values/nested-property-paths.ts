@@ -477,6 +477,7 @@ function findKey($object: GenericObject, name: string): null | string {
     return name;
   }
   const lowerName = name.toLowerCase();
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- `Object.hasOwn` is typed as a type guard, so TypeScript takes the object for `never` once it answers `false`.
   return Object.keys($object).find((key) => key.toLowerCase() === lowerName) ?? null;
 }
 

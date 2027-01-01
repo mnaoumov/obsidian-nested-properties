@@ -303,6 +303,7 @@ function renderPropertyMatch(fallback: () => void, row: ResultDomItemPropertyChi
     fallback();
     return;
   }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- `Object.hasOwn` is typed as a type guard, so TypeScript takes the frontmatter for `never` once it answers `false`.
   const entry = collectNestedPropertyEntries(frontmatter).find(({ path }) => path === key);
   if (!entry) {
     fallback();
