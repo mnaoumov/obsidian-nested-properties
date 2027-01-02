@@ -20,7 +20,7 @@ Right-click any nested key for a context menu: **Cut**, **Copy**, **Paste**, and
 
 The steps themselves are right-clicks in the Properties panel, so they stay yours. They rewrite this note's own properties, though, so after one pass there is nothing left to try them on. The button below puts `project` back to how it shipped:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset this note's properties
 ---

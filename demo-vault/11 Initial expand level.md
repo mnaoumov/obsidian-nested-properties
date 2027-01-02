@@ -41,7 +41,7 @@ nestedProperties:
 
 **Step 2.** Change `initialExpandLevel` to `0` and reopen the note - everything arrives collapsed, each row still readable. The level applies when a note is opened, so the button reopens this note in the next tab and leaves this one as it is.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set this note's level to 0 and reopen it
 ---
@@ -52,7 +52,7 @@ Manual equivalent: edit `initialExpandLevel` in the Properties panel, then close
 
 **Step 3.** Remove the `nestedProperties` property entirely and reopen the note - the note falls back to the vault-wide setting in **Settings → `Nested Properties` → Initial expand level**, which is `0` unless you change it.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Remove the per-note override and reopen
 ---
@@ -63,7 +63,7 @@ Manual equivalent: right-click `nestedProperties` and choose **Remove**, then cl
 
 **Start over.** Put this note's properties back to how they shipped, at level `2`:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset this note's properties and reopen
 ---

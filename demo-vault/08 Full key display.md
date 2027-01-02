@@ -14,7 +14,7 @@ By default, long keys are **truncated with a trailing ellipsis** to save space -
 2. Click the button below. It runs the `Toggle full key display` command, the same thing the button in the Properties header does (the wrap-text icon next to the collapse/expand-all button).
 3. The keys expand to their full text; press the button again to go back. The choice is remembered across restarts.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Toggle full key display
 ---
