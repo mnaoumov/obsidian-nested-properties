@@ -19,7 +19,7 @@ Obsidian's built-in `Properties view: Show all properties` lists only *top-level
 
 Vault-wide operations only shine across **several** notes. The button below creates a `Vault-wide demo` folder with three project notes that all share `project.meta.owner` and `project.release.channel` (this note shares them too). Manual equivalent: create a couple of notes yourself with the same nested properties.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Seed vault-wide demo notes
 ---
@@ -32,7 +32,7 @@ await require('/demoSetup.ts').seedVaultWideDemoNotes(app);
 
 **Step 2.** Run the `Rename a nested property in all notes` command. Choose `project.meta.owner` - the picker shows how many notes use it - and enter `project.meta.maintainer`. Every note that had `project.meta.owner` now uses the new key.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Rename a nested property in all notes
 ---
@@ -41,7 +41,7 @@ require('/demoSetup.ts').runCommand(app, 'rename-nested-property-across-vault');
 
 **Step 3.** Run the `Delete a nested property from all notes` command, choose `project.release.channel`, and confirm - it is removed everywhere, while sibling keys like `project.meta.status` are left intact.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Delete a nested property from all notes
 ---
@@ -52,7 +52,7 @@ Manual equivalent for both: the Command Palette entries of the same names. Each 
 
 Both operations change the seeded notes, so press **Seed vault-wide demo notes** again to start over - it rewrites them. When you have finished with this note and [10 Search nested properties](<./10 Search nested properties.md>), clear up:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Remove the seeded demo folders
 ---

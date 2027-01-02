@@ -24,7 +24,7 @@ Because it is real Obsidian search, a nested-property operator composes with eve
 
 **Step 1.** Seed a few notes. Search is most convincing when several notes match, so this creates a `Search demo` folder with three books that have different `book.author` / `book.genres`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Seed search demo notes
 ---
@@ -35,7 +35,7 @@ Manual equivalent: add your own notes with a nested `book` property.
 
 **Step 2.** Search for `[book.genres: fantasy]`. The button opens Obsidian's own search pane with that query typed in.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Search for fantasy books
 ---
@@ -50,7 +50,7 @@ Both this note and the two fantasy books match, because `fantasy` is one of thei
 
 **Step 4.** Try a composed query, which excludes this note's author:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Search for fantasy books not by Le Guin
 ---

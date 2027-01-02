@@ -30,7 +30,7 @@ Right-click any nested key and open the **Property type** submenu to convert a v
 
 This is the one walkthrough here that accumulates: each conversion rewrites this note's own properties **and** records the chosen type, which - as step 4 points out - survives a reload. So trying step 3 a second time would otherwise start from the already-converted value.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset this note's properties and forget the saved types
 ---
