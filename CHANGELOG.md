@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 1.13.1
+
+This release has 1 fix and 1 documentation change. 12 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### Fixed
+
+- **settings:** say that a typed plain list becomes a list
+
+### Documentation
+
+- add .env.example with every key of .env
+
 ## 1.13.0
 
 This release has 1 new feature, 4 fixes and 4 documentation changes. 3 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
